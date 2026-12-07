@@ -61,14 +61,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Take Quiz (Person 2)" />
+                android:text="Take Quiz" />
 
             <Button
                 android:id="@+id/btnStudyTimer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Start Study Timer (Person 2)" />
+                android:text="Start Study Timer" />
 
             <Button
                 android:id="@+id/btnDeleteMaterial"

@@ -55,7 +55,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Score: --% (Waiting for Person 2 integration)"
+                    android:text="Score: --"
                     android:textColor="@color/text_secondary" />
 
                 <TextView
@@ -79,21 +79,21 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Progress Dashboard (Person 2)" />
+                android:text="Progress Dashboard" />
 
             <Button
                 android:id="@+id/btnReadinessPlaceholder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Study Readiness (Person 2)" />
+                android:text="Study Readiness" />
 
             <Button
                 android:id="@+id/btnTimerPlaceholder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Study Session Timer (Person 2)" />
+                android:text="Study Session Timer" />
 
             <TextView
                 android:layout_width="wrap_content"

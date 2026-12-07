@@ -7,4 +7,6 @@
     <color name="text_primary">#0F172A</color>
     <color name="text_secondary">#475569</color>
     <color name="danger">#DC2626</color>
+    <color name="success">#16A34A</color>
+    <color name="warning">#D97706</color>
 </resources>
