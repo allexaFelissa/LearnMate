@@ -3,11 +3,16 @@ package com.learnmate.app.ui.flashcard;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
+import com.learnmate.app.R;
 
 import com.learnmate.app.core.ai.AiCallback;
 import com.learnmate.app.core.ai.FlashcardAiService;
@@ -34,6 +39,7 @@ public class FlashcardsActivity extends AppCompatActivity {
     private final List<Flashcard> cards = new ArrayList<>();
     private int currentIndex = 0;
     private boolean showingBack = false;
+    private boolean isFlipping = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,11 +59,11 @@ public class FlashcardsActivity extends AppCompatActivity {
             return;
         }
 
-        binding.cardInnerLayout.setOnClickListener(v -> {
-            if (cards.isEmpty()) return;
-            showingBack = !showingBack;
-            renderCurrentCard();
-        });
+        // Set camera distance so the 3D Y-axis flip looks crisp
+        float scale = getResources().getDisplayMetrics().density;
+        binding.flashcardView.setCameraDistance(8000f * scale);
+
+        binding.cardInnerLayout.setOnClickListener(v -> flipCurrentCard());
 
         binding.btnPrevCard.setOnClickListener(v -> {
             if (currentIndex > 0) {
@@ -99,12 +105,40 @@ public class FlashcardsActivity extends AppCompatActivity {
         });
     }
 
+    private void flipCurrentCard() {
+        if (cards.isEmpty() || isFlipping) return;
+        isFlipping = true;
+
+        binding.flashcardView.animate()
+                .rotationY(90f)
+                .scaleX(0.95f)
+                .scaleY(0.95f)
+                .setDuration(150)
+                .setInterpolator(new AccelerateInterpolator())
+                .withEndAction(() -> {
+                    showingBack = !showingBack;
+                    renderCurrentCard();
+                    binding.flashcardView.setRotationY(-90f);
+                    binding.flashcardView.animate()
+                            .rotationY(0f)
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(170)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .withEndAction(() -> isFlipping = false)
+                            .start();
+                })
+                .start();
+    }
+
     private void renderCurrentCard() {
         if (cards.isEmpty()) {
             binding.tvFlashcardProgress.setText("0 / 0 cards");
             binding.tvCardTopic.setVisibility(View.GONE);
-            binding.tvCardSideLabel.setText("EMPTY");
+            binding.tvCardSideLabel.setVisibility(View.GONE);
             binding.tvCardText.setText("No flashcards yet. Tap 'AI Generate' or 'Manual Card'.");
+            binding.flashcardView.setCardBackgroundColor(ContextCompat.getColor(this, R.color.card_bg));
+            binding.viewCardAccent.setBackgroundColor(ContextCompat.getColor(this, R.color.primary));
             binding.btnToggleMastered.setEnabled(false);
             binding.btnToggleMastered.setAlpha(0.5f);
             binding.btnDeleteCard.setEnabled(false);
@@ -122,10 +156,18 @@ public class FlashcardsActivity extends AppCompatActivity {
 
         binding.tvFlashcardProgress.setText((currentIndex + 1) + " / " + cards.size()
                 + "  •  " + masteredCount + " Mastered");
+        binding.tvCardSideLabel.setVisibility(View.VISIBLE);
+        binding.tvCardSideLabel.setText("Tap to flip");
         binding.tvCardTopic.setVisibility(View.VISIBLE);
         binding.tvCardTopic.setText(card.getTopic() + (card.isMastered() ? "  ✓ Mastered" : ""));
-        binding.tvCardSideLabel.setText(showingBack ? "BACK • Tap to flip" : "FRONT • Tap to flip");
         binding.tvCardText.setText(showingBack ? card.getBackText() : card.getFrontText());
+
+        // Subtle visual shift on flipped side so the state change is immediately clear
+        binding.flashcardView.setCardBackgroundColor(ContextCompat.getColor(
+                this, showingBack ? R.color.badge_purple_bg : R.color.card_bg));
+        binding.viewCardAccent.setBackgroundColor(ContextCompat.getColor(
+                this, showingBack ? R.color.accent_green : R.color.primary));
+
         binding.btnToggleMastered.setEnabled(true);
         binding.btnToggleMastered.setAlpha(1f);
         binding.btnToggleMastered.setText(card.isMastered() ? "Needs Review" : "Mark Mastered");

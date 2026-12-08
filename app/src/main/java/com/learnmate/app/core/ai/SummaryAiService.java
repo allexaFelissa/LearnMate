@@ -101,7 +101,7 @@ public class SummaryAiService {
         }
 
         return "You are LearnMate, an expert AI study assistant. " + styleInstruction + "\n"
-                + "Write everything in clear English based strictly on the provided study material.\n"
+                + "Write everything in clear, punchy slide-deck style (short bullet points, 1 concise sentence each) based strictly on the provided study material.\n"
                 + "Return ONLY a valid JSON object matching this exact schema:\n"
                 + "{\n"
                 + "  \"overview\": \"2-4 sentence executive overview of the material\",\n"
