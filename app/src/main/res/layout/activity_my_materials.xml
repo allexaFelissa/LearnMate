@@ -111,7 +111,6 @@
                 app:cardBackgroundColor="@color/card_bg"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                 app:strokeWidth="0dp">
 
                 <Spinner

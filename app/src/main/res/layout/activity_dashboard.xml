@@ -161,7 +161,6 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -223,7 +222,6 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -284,7 +282,6 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -531,7 +528,6 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -592,7 +588,6 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -663,7 +658,6 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -724,7 +718,6 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout

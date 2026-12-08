@@ -97,7 +97,6 @@
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="22dp"
                     app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -155,7 +154,6 @@
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="22dp"
                     app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -280,7 +278,6 @@
                 app:cardBackgroundColor="@color/card_bg"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                 app:strokeWidth="0dp">
 
                 <ScrollView
@@ -409,7 +406,6 @@
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="26dp"
                     app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -483,7 +479,6 @@
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="2dp"
-                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <TextView
