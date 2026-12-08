@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="76dp"
+    android:height="82dp"
+    android:viewportWidth="88"
+    android:viewportHeight="94">
+
+    <!-- Bear ears -->
+    <path
+        android:fillColor="#A78BFA"
+        android:pathData="M15,24 A9,9 0 1,0 33,24 A9,9 0 1,0 15,24 Z" />
+    <path
+        android:fillColor="#DDD6FE"
+        android:pathData="M19.5,24 A4.5,4.5 0 1,0 28.5,24 A4.5,4.5 0 1,0 19.5,24 Z" />
+    <path
+        android:fillColor="#A78BFA"
+        android:pathData="M53,24 A9,9 0 1,0 71,24 A9,9 0 1,0 53,24 Z" />
+    <path
+        android:fillColor="#DDD6FE"
+        android:pathData="M57.5,24 A4.5,4.5 0 1,0 66.5,24 A4.5,4.5 0 1,0 57.5,24 Z" />
+
+    <!-- Cheerful paws -->
+    <path
+        android:fillColor="#A78BFA"
+        android:pathData="M9,48 A7,10 0 1,0 23,48 A7,10 0 1,0 9,48 Z" />
+    <path
+        android:fillColor="#A78BFA"
+        android:pathData="M63,48 A7,10 0 1,0 77,48 A7,10 0 1,0 63,48 Z" />
+
+    <!-- Bear head & torso -->
+    <path
+        android:fillColor="#A78BFA"
+        android:pathData="M17,46 A26,24 0 1,0 69,46 A26,24 0 1,0 17,46 Z" />
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M21,64 A22,18 0 1,0 65,64 A22,18 0 1,0 21,64 Z" />
+
+    <!-- Belly patch -->
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#F9A8D4"
+        android:pathData="M30,64 A13,11 0 1,0 56,64 A13,11 0 1,0 30,64 Z" />
+
+    <!-- Eyes -->
+    <path
+        android:fillColor="#1E1B4B"
+        android:pathData="M31,40 A3,3 0 1,0 37,40 A3,3 0 1,0 31,40 Z" />
+    <path
+        android:fillColor="#1E1B4B"
+        android:pathData="M49,40 A3,3 0 1,0 55,40 A3,3 0 1,0 49,40 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,39 A1,1 0 1,0 36,39 A1,1 0 1,0 34,39 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,39 A1,1 0 1,0 54,39 A1,1 0 1,0 52,39 Z" />
+
+    <!-- Snout & smile -->
+    <path
+        android:fillColor="#EDE9FE"
+        android:pathData="M35,48 A8,6 0 1,0 51,48 A8,6 0 1,0 35,48 Z" />
+    <path
+        android:fillColor="#1E1B4B"
+        android:pathData="M40,45.5 A3,2 0 1,0 46,45.5 A3,2 0 1,0 40,45.5 Z" />
+    <path
+        android:pathData="M40,49.5 C41.5,51.5 44.5,51.5 46,49.5"
+        android:strokeColor="#1E1B4B"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+
+    <!-- Fluffy white clouds -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M7,79 A13,13 0 1,0 33,79 A13,13 0 1,0 7,79 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,83 A15,15 0 1,0 51,83 A15,15 0 1,0 21,83 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43,82 A13,13 0 1,0 69,82 A13,13 0 1,0 43,82 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M61,84 A10,10 0 1,0 81,84 A10,10 0 1,0 61,84 Z" />
+
+    <!-- Sparkle -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M12,28 L13.5,32 L17.5,33.5 L13.5,35 L12,39 L10.5,35 L6.5,33.5 L10.5,32 Z" />
+</vector>

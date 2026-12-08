@@ -31,6 +31,44 @@ public final class UiUtils {
     }
 
     /**
+     * Applies edge-to-edge insets for screens with a full-bleed purple gradient header
+     * so the header extends cleanly behind the status bar while content and bottom bars stay safe.
+     */
+    public static void applyGradientHeaderInsets(View rootView, View headerView, View bottomView) {
+        final int hLeft = headerView.getPaddingLeft();
+        final int hTop = headerView.getPaddingTop();
+        final int hRight = headerView.getPaddingRight();
+        final int hBottom = headerView.getPaddingBottom();
+
+        final int bLeft = bottomView != null ? bottomView.getPaddingLeft() : 0;
+        final int bTop = bottomView != null ? bottomView.getPaddingTop() : 0;
+        final int bRight = bottomView != null ? bottomView.getPaddingRight() : 0;
+        final int bBottom = bottomView != null ? bottomView.getPaddingBottom() : 0;
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
+            );
+            headerView.setPadding(
+                    hLeft + bars.left,
+                    hTop + bars.top,
+                    hRight + bars.right,
+                    hBottom
+            );
+            if (bottomView != null) {
+                bottomView.setPadding(
+                        bLeft + bars.left,
+                        bTop,
+                        bRight + bars.right,
+                        bBottom + bars.bottom
+                );
+            }
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(rootView);
+    }
+
+    /**
      * Configures a MaterialToolbar as the Activity's ActionBar with an optional back button.
      */
     public static void setupToolbar(AppCompatActivity activity, MaterialToolbar toolbar, String title, boolean showBack) {

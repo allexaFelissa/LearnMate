@@ -51,8 +51,8 @@ public class MyMaterialsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMyMaterialsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "My Materials", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.contentContainer);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         subjectDao = new SubjectDao(this);
         materialDao = new MaterialDao(this);

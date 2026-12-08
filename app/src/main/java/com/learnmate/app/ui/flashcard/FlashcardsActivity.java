@@ -40,8 +40,8 @@ public class FlashcardsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityFlashcardsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "Flashcards", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.bottomControls);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         materialDao = new MaterialDao(this);
         flashcardDao = new FlashcardDao(this);
@@ -89,7 +89,7 @@ public class FlashcardsActivity extends AppCompatActivity {
                     return;
                 }
                 currentMaterial = m;
-                setTitle("Flashcards: " + m.getTitle());
+                binding.tvFlashcardMaterialTitle.setText(m.getTitle());
                 cards.clear();
                 cards.addAll(saved);
                 currentIndex = 0;
@@ -102,11 +102,13 @@ public class FlashcardsActivity extends AppCompatActivity {
     private void renderCurrentCard() {
         if (cards.isEmpty()) {
             binding.tvFlashcardProgress.setText("0 / 0 cards");
-            binding.tvCardTopic.setText("");
+            binding.tvCardTopic.setVisibility(View.GONE);
             binding.tvCardSideLabel.setText("EMPTY");
-            binding.tvCardText.setText("No flashcards yet. Tap 'Generate AI Cards' or '+ Manual Card'.");
+            binding.tvCardText.setText("No flashcards yet. Tap 'AI Generate' or 'Manual Card'.");
             binding.btnToggleMastered.setEnabled(false);
+            binding.btnToggleMastered.setAlpha(0.5f);
             binding.btnDeleteCard.setEnabled(false);
+            binding.btnDeleteCard.setAlpha(0.5f);
             return;
         }
 
@@ -118,14 +120,17 @@ public class FlashcardsActivity extends AppCompatActivity {
             if (c.isMastered()) masteredCount++;
         }
 
-        binding.tvFlashcardProgress.setText("Card " + (currentIndex + 1) + " / " + cards.size()
-                + "  •  Mastered: " + masteredCount);
-        binding.tvCardTopic.setText("Topic: " + card.getTopic() + (card.isMastered() ? "  [Mastered]" : ""));
-        binding.tvCardSideLabel.setText(showingBack ? "BACK (Tap to flip)" : "FRONT (Tap to flip)");
+        binding.tvFlashcardProgress.setText((currentIndex + 1) + " / " + cards.size()
+                + "  •  " + masteredCount + " Mastered");
+        binding.tvCardTopic.setVisibility(View.VISIBLE);
+        binding.tvCardTopic.setText(card.getTopic() + (card.isMastered() ? "  ✓ Mastered" : ""));
+        binding.tvCardSideLabel.setText(showingBack ? "BACK • Tap to flip" : "FRONT • Tap to flip");
         binding.tvCardText.setText(showingBack ? card.getBackText() : card.getFrontText());
         binding.btnToggleMastered.setEnabled(true);
+        binding.btnToggleMastered.setAlpha(1f);
         binding.btnToggleMastered.setText(card.isMastered() ? "Needs Review" : "Mark Mastered");
         binding.btnDeleteCard.setEnabled(true);
+        binding.btnDeleteCard.setAlpha(1f);
     }
 
     private void toggleMastered() {

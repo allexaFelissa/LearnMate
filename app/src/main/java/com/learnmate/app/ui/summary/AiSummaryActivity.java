@@ -3,11 +3,16 @@ package com.learnmate.app.ui.summary;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
+import com.learnmate.app.R;
 
 import com.learnmate.app.core.ai.AiCallback;
 import com.learnmate.app.core.ai.GeminiClient;
@@ -35,8 +40,8 @@ public class AiSummaryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityAiSummaryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "AI Summary", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.scrollContainer);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         materialDao = new MaterialDao(this);
         summaryAiService = new SummaryAiService(this);
@@ -52,6 +57,7 @@ public class AiSummaryActivity extends AppCompatActivity {
         binding.btnStyleExam.setOnClickListener(v -> switchStyle(Summary.STYLE_EXAM_CHEAT_SHEET));
         binding.btnRegenerateSummary.setOnClickListener(v -> loadSummary(true));
         binding.btnCopySummary.setOnClickListener(v -> copyToClipboard());
+        updateStyleTabUi();
 
         AppExecutors.getInstance().diskIO().execute(() -> {
             Material m = materialDao.getMaterialById(materialId);
@@ -69,7 +75,26 @@ public class AiSummaryActivity extends AppCompatActivity {
 
     private void switchStyle(String style) {
         currentStyle = style;
+        updateStyleTabUi();
         loadSummary(false);
+    }
+
+    private void updateStyleTabUi() {
+        applyTabStyle(binding.btnStyleConcise, Summary.STYLE_CONCISE.equals(currentStyle));
+        applyTabStyle(binding.btnStyleDetailed, Summary.STYLE_DETAILED.equals(currentStyle));
+        applyTabStyle(binding.btnStyleExam, Summary.STYLE_EXAM_CHEAT_SHEET.equals(currentStyle));
+    }
+
+    private void applyTabStyle(TextView tab, boolean selected) {
+        if (selected) {
+            tab.setBackgroundResource(R.drawable.bg_pill_primary);
+            tab.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+            tab.setTypeface(null, Typeface.BOLD);
+        } else {
+            tab.setBackground(null);
+            tab.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            tab.setTypeface(null, Typeface.NORMAL);
+        }
     }
 
     private void loadSummary(boolean forceRegenerate) {
