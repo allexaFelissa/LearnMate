@@ -15,12 +15,17 @@ import com.learnmate.app.R;
 import com.learnmate.app.core.db.dao.FlashcardDao;
 import com.learnmate.app.core.db.dao.MaterialDao;
 import com.learnmate.app.core.navigation.NavExtras;
+import com.learnmate.app.core.readiness.ReadinessCalculator;
+import com.learnmate.app.core.readiness.ReadinessService;
 import com.learnmate.app.core.utils.AppExecutors;
 import com.learnmate.app.databinding.ActivityDashboardBinding;
 import com.learnmate.app.model.Material;
 import com.learnmate.app.ui.material.MaterialAdapter;
 import com.learnmate.app.ui.material.MaterialDetailActivity;
 import com.learnmate.app.ui.material.MyMaterialsActivity;
+import com.learnmate.app.ui.progress.ProgressDashboardActivity;
+import com.learnmate.app.ui.readiness.StudyReadinessActivity;
+import com.learnmate.app.ui.timer.StudyTimerActivity;
 
 import java.util.List;
 
@@ -29,6 +34,7 @@ public class DashboardActivity extends AppCompatActivity {
     private ActivityDashboardBinding binding;
     private MaterialDao materialDao;
     private FlashcardDao flashcardDao;
+    private ReadinessService readinessService;
     private MaterialAdapter recentAdapter;
 
     @Override
@@ -40,6 +46,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         materialDao = new MaterialDao(this);
         flashcardDao = new FlashcardDao(this);
+        readinessService = new ReadinessService(this);
 
         recentAdapter = new MaterialAdapter(material -> {
             Intent intent = new Intent(this, MaterialDetailActivity.class);
@@ -86,14 +93,12 @@ public class DashboardActivity extends AppCompatActivity {
     private void setupClickListeners() {
         View.OnClickListener openMaterials = v ->
                 startActivity(new Intent(this, MyMaterialsActivity.class));
-
-        // Person 2 integration hooks — replace with live Intents once Person 2 merges
         View.OnClickListener openProgress = v ->
-                Toast.makeText(this, "Hook for Person 2: ProgressDashboardActivity", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, ProgressDashboardActivity.class));
         View.OnClickListener openReadiness = v ->
-                Toast.makeText(this, "Hook for Person 2: StudyReadinessActivity", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, StudyReadinessActivity.class));
         View.OnClickListener openTimer = v ->
-                Toast.makeText(this, "Hook for Person 2: StudyTimerActivity", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, StudyTimerActivity.class));
 
         // Top header actions
         binding.btnHeaderMenu.setOnClickListener(openMaterials);
@@ -129,9 +134,8 @@ public class DashboardActivity extends AppCompatActivity {
 
     /**
      * Updates the Study Readiness score and 5-segment progress bar.
-     * Pass null while waiting for Person 2 integration, or 0..100 once connected.
      */
-    private void updateReadinessUi(Integer readinessPercent) {
+    private void updateReadinessUi(ReadinessCalculator.Result readiness) {
         View[] segments = new View[]{
                 binding.segReadiness1,
                 binding.segReadiness2,
@@ -140,7 +144,7 @@ public class DashboardActivity extends AppCompatActivity {
                 binding.segReadiness5
         };
 
-        if (readinessPercent == null) {
+        if (readiness == null || !readiness.hasEnoughData) {
             binding.tvReadinessPlaceholder.setText("--%");
             for (View segment : segments) {
                 segment.setBackgroundResource(R.drawable.bg_segment_empty);
@@ -148,7 +152,7 @@ public class DashboardActivity extends AppCompatActivity {
             return;
         }
 
-        int clamped = Math.max(0, Math.min(100, readinessPercent));
+        int clamped = Math.max(0, Math.min(100, (int) Math.round(readiness.score)));
         binding.tvReadinessPlaceholder.setText(clamped + "%");
         int filledCount = Math.round((clamped / 100f) * segments.length);
         for (int i = 0; i < segments.length; i++) {
@@ -170,8 +174,10 @@ public class DashboardActivity extends AppCompatActivity {
             int masteredCards = flashcardDao.getTotalMasteredCount();
             int totalCards = flashcardDao.getTotalFlashcardCount();
             List<Material> recent = materialDao.getRecentMaterials(5);
+            ReadinessCalculator.Result readiness = readinessService.buildReport(null).result;
 
             AppExecutors.getInstance().mainThread().execute(() -> {
+                updateReadinessUi(readiness);
                 binding.tvMaterialCount.setText(String.valueOf(materialCount));
                 binding.tvMaterialUnit.setText(materialCount == 1 ? "PDF File" : "PDF Files");
                 binding.tvFlashcardCount.setText(masteredCards + "/" + totalCards);

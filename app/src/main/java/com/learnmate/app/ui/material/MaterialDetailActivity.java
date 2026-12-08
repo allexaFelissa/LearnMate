@@ -18,6 +18,8 @@ import com.learnmate.app.model.Flashcard;
 import com.learnmate.app.model.Material;
 import com.learnmate.app.model.Summary;
 import com.learnmate.app.ui.flashcard.FlashcardsActivity;
+import com.learnmate.app.ui.quiz.QuizActivity;
+import com.learnmate.app.ui.timer.StudyTimerActivity;
 import com.learnmate.app.ui.summary.AiSummaryActivity;
 
 import java.util.List;
@@ -58,11 +60,17 @@ public class MaterialDetailActivity extends AppCompatActivity {
         binding.cardMaterialMastery.setOnClickListener(v -> openFlashcards());
 
         // Person 2 integration hooks
-        binding.btnTakeQuiz.setOnClickListener(v ->
-                Toast.makeText(this, "Hook for Person 2: QuizActivity (materialId=" + materialId + ")", Toast.LENGTH_SHORT).show());
+        binding.btnTakeQuiz.setOnClickListener(v -> {
+            Intent intent = new Intent(this, QuizActivity.class);
+            intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
+            startActivity(intent);
+        });
 
-        binding.btnStudyTimer.setOnClickListener(v ->
-                Toast.makeText(this, "Hook for Person 2: StudyTimerActivity (materialId=" + materialId + ")", Toast.LENGTH_SHORT).show());
+        binding.btnStudyTimer.setOnClickListener(v -> {
+            Intent intent = new Intent(this, StudyTimerActivity.class);
+            intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
+            startActivity(intent);
+        });
 
         binding.btnDeleteMaterial.setOnClickListener(v -> confirmDelete());
     }

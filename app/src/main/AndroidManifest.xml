@@ -35,6 +35,23 @@
             android:name=".ui.flashcard.FlashcardsActivity"
             android:exported="false" />
 
+        <!-- Person 2: Quiz & Learning Progress -->
+        <activity
+            android:name=".ui.quiz.QuizActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.timer.StudyTimerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.progress.ProgressDashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.readiness.StudyReadinessActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
