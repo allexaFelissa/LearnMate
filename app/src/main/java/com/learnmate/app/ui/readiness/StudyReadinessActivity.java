@@ -48,8 +48,8 @@ public class StudyReadinessActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityStudyReadinessBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "Study Readiness", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.scrollContainer);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         readinessService = new ReadinessService(this);
         subjectDao = new SubjectDao(this);

@@ -96,8 +96,8 @@ public class StudyTimerActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityStudyTimerBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "Study Timer", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.scrollContainer);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         studySessionDao = new StudySessionDao(this);

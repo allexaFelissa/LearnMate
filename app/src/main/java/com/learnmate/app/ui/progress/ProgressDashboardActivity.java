@@ -57,8 +57,8 @@ public class ProgressDashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityProgressDashboardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "Learning Progress", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.scrollContainer);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         quizAttemptDao = new QuizAttemptDao(this);
         studySessionDao = new StudySessionDao(this);
