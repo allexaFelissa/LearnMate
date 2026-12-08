@@ -72,7 +72,6 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipChildren="false"
         android:clipToPadding="false">
 
         <!-- ==================== SETUP ==================== -->
@@ -80,14 +79,12 @@
             android:id="@+id/setupContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipChildren="false"
             android:clipToPadding="false"
             android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
@@ -99,7 +96,8 @@
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="22dp"
-                    app:cardElevation="3dp"
+                    app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -157,6 +155,7 @@
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="22dp"
                     app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -248,7 +247,6 @@
             android:id="@+id/quizContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
@@ -281,7 +279,8 @@
                 android:layout_weight="1"
                 app:cardBackgroundColor="@color/card_bg"
                 app:cardCornerRadius="24dp"
-                app:cardElevation="3dp"
+                app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                 app:strokeWidth="0dp">
 
                 <ScrollView
@@ -391,7 +390,6 @@
             android:id="@+id/resultContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipChildren="false"
             android:clipToPadding="false"
             android:fillViewport="true"
             android:visibility="gone">
@@ -399,7 +397,6 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
@@ -411,7 +408,8 @@
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="26dp"
-                    app:cardElevation="3dp"
+                    app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -485,6 +483,7 @@
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <TextView

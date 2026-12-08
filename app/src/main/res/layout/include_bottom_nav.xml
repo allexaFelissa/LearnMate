@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/surface"
-    android:clipChildren="false"
     android:clipToPadding="false"
     android:paddingHorizontal="16dp"
     android:paddingTop="6dp"
@@ -16,7 +15,6 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_nav_bar_container"
         android:baselineAligned="false"
-        android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="horizontal"
         android:padding="6dp">

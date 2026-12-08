@@ -79,17 +79,14 @@ public class SummarySlideAdapter extends RecyclerView.Adapter<SummarySlideAdapte
                 position < slides.size() - 1 ? "Swipe left for next slide →" : "End of summary deck"
         );
 
-        // Align accent color & badge style with pastel-indigo theme
+        // Align badge style with pastel-indigo theme
         if (slide.type == SlideItem.TYPE_OVERVIEW) {
-            holder.binding.viewSlideAccent.setBackgroundColor(ContextCompat.getColor(ctx, R.color.primary));
             holder.binding.tvSlideBadge.setBackgroundResource(R.drawable.bg_badge_purple);
             holder.binding.tvSlideBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_purple_fg));
         } else if (slide.type == SlideItem.TYPE_KEY_POINTS) {
-            holder.binding.viewSlideAccent.setBackgroundColor(ContextCompat.getColor(ctx, R.color.badge_blue_fg));
             holder.binding.tvSlideBadge.setBackgroundResource(R.drawable.bg_badge_blue);
             holder.binding.tvSlideBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_blue_fg));
         } else {
-            holder.binding.viewSlideAccent.setBackgroundColor(ContextCompat.getColor(ctx, R.color.badge_orange_fg));
             holder.binding.tvSlideBadge.setBackgroundResource(R.drawable.bg_badge_orange);
             holder.binding.tvSlideBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_orange_fg));
         }

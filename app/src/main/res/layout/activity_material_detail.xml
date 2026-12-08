@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
-    android:clipChildren="false"
     android:clipToPadding="false"
     android:orientation="vertical">
 
@@ -13,7 +12,6 @@
         android:id="@+id/scrollContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipChildren="false"
         android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never">
@@ -21,7 +19,6 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingBottom="24dp">
@@ -32,7 +29,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_dashboard_header_gradient"
-                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
@@ -79,7 +75,8 @@
                     android:layout_marginTop="16dp"
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="22dp"
-                    app:cardElevation="4dp"
+                    app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout
@@ -131,7 +128,6 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp">
@@ -150,7 +146,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:baselineAligned="false"
-                    android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="horizontal"
                     android:paddingBottom="10dp">
@@ -164,6 +159,7 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -220,6 +216,7 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -273,7 +270,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:baselineAligned="false"
-                    android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="horizontal"
                     android:paddingBottom="4dp">
@@ -287,6 +283,7 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -343,6 +340,7 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -407,7 +405,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:baselineAligned="false"
-                    android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="horizontal"
                     android:paddingBottom="4dp">
@@ -420,6 +417,7 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -457,6 +455,7 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -495,6 +494,7 @@
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -534,6 +534,7 @@
                     app:cardBackgroundColor="@color/card_bg"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
                     app:strokeWidth="0dp">
 
                     <LinearLayout

@@ -138,7 +138,6 @@ public class FlashcardsActivity extends AppCompatActivity {
             binding.tvCardSideLabel.setVisibility(View.GONE);
             binding.tvCardText.setText("No flashcards yet. Tap 'AI Generate' or 'Manual Card'.");
             binding.flashcardView.setCardBackgroundColor(ContextCompat.getColor(this, R.color.card_bg));
-            binding.viewCardAccent.setBackgroundColor(ContextCompat.getColor(this, R.color.primary));
             binding.btnToggleMastered.setEnabled(false);
             binding.btnToggleMastered.setAlpha(0.5f);
             binding.btnDeleteCard.setEnabled(false);
@@ -165,8 +164,6 @@ public class FlashcardsActivity extends AppCompatActivity {
         // Subtle visual shift on flipped side so the state change is immediately clear
         binding.flashcardView.setCardBackgroundColor(ContextCompat.getColor(
                 this, showingBack ? R.color.badge_purple_bg : R.color.card_bg));
-        binding.viewCardAccent.setBackgroundColor(ContextCompat.getColor(
-                this, showingBack ? R.color.accent_green : R.color.primary));
 
         binding.btnToggleMastered.setEnabled(true);
         binding.btnToggleMastered.setAlpha(1f);
