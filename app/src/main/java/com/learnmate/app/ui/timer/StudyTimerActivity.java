@@ -96,7 +96,8 @@ public class StudyTimerActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityStudyTimerBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.scrollContainer);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.bottomNav.bottomNavWrapper);
+        UiUtils.setupBottomNav(this, binding.bottomNav, UiUtils.TAB_TIMER);
         binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);

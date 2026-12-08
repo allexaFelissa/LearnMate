@@ -18,6 +18,7 @@ import com.learnmate.app.core.navigation.NavExtras;
 import com.learnmate.app.core.readiness.ReadinessCalculator;
 import com.learnmate.app.core.readiness.ReadinessService;
 import com.learnmate.app.core.utils.AppExecutors;
+import com.learnmate.app.core.utils.UiUtils;
 import com.learnmate.app.databinding.ActivityDashboardBinding;
 import com.learnmate.app.model.Material;
 import com.learnmate.app.ui.material.MaterialAdapter;
@@ -42,7 +43,8 @@ public class DashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityDashboardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        applyEdgeToEdgeInsets();
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.bottomNav.bottomNavWrapper);
+        UiUtils.setupBottomNav(this, binding.bottomNav, UiUtils.TAB_HOME);
 
         materialDao = new MaterialDao(this);
         flashcardDao = new FlashcardDao(this);
@@ -60,36 +62,6 @@ public class DashboardActivity extends AppCompatActivity {
         updateReadinessUi(null);
     }
 
-    private void applyEdgeToEdgeInsets() {
-        final int headerTopBase = binding.headerContainer.getPaddingTop();
-        final int headerLeftBase = binding.headerContainer.getPaddingLeft();
-        final int headerRightBase = binding.headerContainer.getPaddingRight();
-        final int headerBottomBase = binding.headerContainer.getPaddingBottom();
-
-        final int navLeftBase = binding.bottomNavWrapper.getPaddingLeft();
-        final int navTopBase = binding.bottomNavWrapper.getPaddingTop();
-        final int navRightBase = binding.bottomNavWrapper.getPaddingRight();
-        final int navBottomBase = binding.bottomNavWrapper.getPaddingBottom();
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.rootContainer, (v, windowInsets) -> {
-            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            binding.headerContainer.setPadding(
-                    headerLeftBase + bars.left,
-                    headerTopBase + bars.top,
-                    headerRightBase + bars.right,
-                    headerBottomBase
-            );
-            binding.bottomNavWrapper.setPadding(
-                    navLeftBase + bars.left,
-                    navTopBase,
-                    navRightBase + bars.right,
-                    navBottomBase + bars.bottom
-            );
-            return WindowInsetsCompat.CONSUMED;
-        });
-        ViewCompat.requestApplyInsets(binding.rootContainer);
-    }
-
     private void setupClickListeners() {
         View.OnClickListener openMaterials = v ->
                 startActivity(new Intent(this, MyMaterialsActivity.class));
@@ -104,7 +76,6 @@ public class DashboardActivity extends AppCompatActivity {
         binding.btnHeaderMenu.setOnClickListener(openMaterials);
         binding.btnHeaderNotifications.setOnClickListener(v ->
                 Toast.makeText(this, "No new study reminders yet", Toast.LENGTH_SHORT).show());
-        binding.btnHeaderSearch.setOnClickListener(openMaterials);
 
         // Quick stat cards
         binding.cardStatMaterials.setOnClickListener(openMaterials);
@@ -123,13 +94,6 @@ public class DashboardActivity extends AppCompatActivity {
 
         // Recent materials add button
         binding.btnAddMaterial.setOnClickListener(openMaterials);
-
-        // Bottom navigation bar
-        binding.navHome.setOnClickListener(v ->
-                binding.rvRecentMaterials.smoothScrollToPosition(0));
-        binding.navMaterials.setOnClickListener(openMaterials);
-        binding.navProgress.setOnClickListener(openProgress);
-        binding.navTimer.setOnClickListener(openTimer);
     }
 
     /**

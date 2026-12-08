@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical">
 
     <!-- Pastel Indigo Gradient Header -->
@@ -13,10 +15,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_dashboard_header_gradient"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingBottom="18dp">
 
         <!-- Top Bar: Back + Progress Pill -->
         <LinearLayout
@@ -87,7 +91,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingBottom="4dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnGenerateCards"
@@ -169,8 +176,11 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp">
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="6dp">
 
         <ProgressBar
             android:id="@+id/progressFlashcards"

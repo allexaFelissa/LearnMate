@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical">
 
     <!-- Pastel Indigo Gradient Header -->
@@ -13,10 +15,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_dashboard_header_gradient"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingBottom="18dp">
 
         <!-- Top Bar: Back + Add Subject Pill -->
         <LinearLayout
@@ -79,46 +83,6 @@
             android:text="Upload &amp; organize your study PDFs"
             android:textColor="@color/on_primary"
             android:textSize="13sp" />
-
-        <!-- Floating Rounded Search Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardBackgroundColor="@color/card_bg"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="3dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="Search"
-                    android:src="@drawable/ic_search"
-                    app:tint="@color/text_muted" />
-
-                <EditText
-                    android:id="@+id/etSearch"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:background="@android:color/transparent"
-                    android:hint="Search materials by title..."
-                    android:inputType="text"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_muted"
-                    android:textSize="14sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
     <!-- Filter + Upload + List Area -->
@@ -127,16 +91,21 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="12dp">
+        android:paddingBottom="8dp">
 
         <!-- Subject Filter + Upload PDF Action Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingBottom="6dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
@@ -152,7 +121,7 @@
                     android:id="@+id/spinnerSubjectFilter"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:paddingHorizontal="8dp" />
+                    android:paddingHorizontal="10dp" />
             </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
@@ -161,7 +130,7 @@
                 android:layout_height="48dp"
                 android:background="@drawable/bg_pill_primary"
                 android:clickable="true"
-                android:elevation="3dp"
+                android:elevation="2dp"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="horizontal"
@@ -190,14 +159,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvEmptyMaterials"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:background="@drawable/bg_nav_bar_container"
             android:gravity="center"
             android:padding="20dp"
@@ -210,9 +179,15 @@
             android:id="@+id/rvMaterials"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="10dp"
             android:layout_weight="1"
+            android:clipChildren="false"
             android:clipToPadding="false"
             android:paddingBottom="8dp" />
     </LinearLayout>
+
+    <!-- Shared Floating 4-Tab Bottom Navigation Bar -->
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/include_bottom_nav" />
 </LinearLayout>

@@ -5,12 +5,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipChildren="false"
         android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never">
@@ -18,8 +21,10 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
-            android:paddingBottom="16dp">
+            android:paddingBottom="18dp">
 
             <!-- Pastel Indigo Gradient Header -->
             <LinearLayout
@@ -27,10 +32,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_dashboard_header_gradient"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
                 android:paddingTop="14dp"
-                android:paddingBottom="16dp">
+                android:paddingBottom="18dp">
 
                 <!-- Top Frosted Icon Buttons + Speech Bubble Pill -->
                 <LinearLayout
@@ -78,23 +85,6 @@
                             android:layout_marginTop="7dp"
                             android:layout_marginEnd="7dp"
                             android:background="@drawable/bg_notif_dot" />
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/btnHeaderSearch"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_glass_circle"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="Search"
-                            android:src="@drawable/ic_search" />
                     </FrameLayout>
 
                     <View
@@ -160,7 +150,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingBottom="4dp">
 
                     <!-- Stat 1: Materials -->
                     <com.google.android.material.card.MaterialCardView
@@ -171,7 +164,7 @@
                         android:layout_weight="1"
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="20dp"
-                        app:cardElevation="3dp"
+                        app:cardElevation="2dp"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -232,7 +225,7 @@
                         android:layout_weight="1"
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="20dp"
-                        app:cardElevation="3dp"
+                        app:cardElevation="2dp"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -292,7 +285,7 @@
                         android:layout_weight="1"
                         app:cardBackgroundColor="@color/card_bg"
                         app:cardCornerRadius="20dp"
-                        app:cardElevation="3dp"
+                        app:cardElevation="2dp"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -349,6 +342,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp">
 
@@ -357,7 +352,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_readiness_banner"
-                    android:elevation="4dp"
+                    android:elevation="3dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="16dp">
@@ -525,7 +520,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingBottom="10dp">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnMyMaterials"
@@ -652,9 +650,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
                     android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingBottom="4dp">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnReadinessPlaceholder"
@@ -782,7 +782,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="22dp"
+                    android:layout_marginTop="18dp"
                     android:layout_marginBottom="10dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
@@ -829,143 +829,15 @@
                     android:id="@+id/rvRecentMaterials"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:nestedScrollingEnabled="false" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Floating Bottom Navigation Bar -->
-    <FrameLayout
-        android:id="@+id/bottomNavWrapper"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/surface"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="12dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_nav_bar_container"
-            android:baselineAligned="false"
-            android:orientation="horizontal"
-            android:padding="6dp">
-
-            <!-- Tab: Home (Active) -->
-            <LinearLayout
-                android:id="@+id/navHome"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/bg_nav_tab_active"
-                android:clickable="true"
-                android:elevation="2dp"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="8dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="Home"
-                    android:src="@drawable/ic_home"
-                    app:tint="@color/text_primary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Home"
-                    android:textColor="@color/text_primary"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Tab: Materials -->
-            <LinearLayout
-                android:id="@+id/navMaterials"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="8dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="Materials"
-                    android:src="@drawable/ic_document"
-                    app:tint="@color/text_secondary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Materials"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Tab: Progress -->
-            <LinearLayout
-                android:id="@+id/navProgress"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="8dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="Progress"
-                    android:src="@drawable/ic_chart"
-                    app:tint="@color/text_secondary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Progress"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Tab: Timer -->
-            <LinearLayout
-                android:id="@+id/navTimer"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="8dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="Timer"
-                    android:src="@drawable/ic_timer"
-                    app:tint="@color/text_secondary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Timer"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
+    <!-- Shared Floating 4-Tab Bottom Navigation Bar -->
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/include_bottom_nav" />
 </LinearLayout>
