@@ -54,10 +54,6 @@ public class FlashcardsActivity extends AppCompatActivity {
         flashcardAiService = new FlashcardAiService(this);
 
         long materialId = getIntent().getLongExtra(NavExtras.EXTRA_MATERIAL_ID, -1L);
-        if (materialId == -1L) {
-            finish();
-            return;
-        }
 
         // Set camera distance so the 3D Y-axis flip looks crisp
         float scale = getResources().getDisplayMetrics().density;
@@ -87,15 +83,28 @@ public class FlashcardsActivity extends AppCompatActivity {
         binding.btnAddCard.setOnClickListener(v -> showAddCardDialog());
 
         AppExecutors.getInstance().diskIO().execute(() -> {
-            Material m = materialDao.getMaterialById(materialId);
-            List<Flashcard> saved = flashcardDao.getFlashcardsByMaterial(materialId, false);
-            AppExecutors.getInstance().mainThread().execute(() -> {
-                if (m == null) {
-                    finish();
-                    return;
+            Material m = materialId != -1L ? materialDao.getMaterialById(materialId) : null;
+            if (m == null) {
+                List<Material> recent = materialDao.getRecentMaterials(1);
+                if (!recent.isEmpty()) {
+                    m = recent.get(0);
                 }
-                currentMaterial = m;
-                binding.tvFlashcardMaterialTitle.setText(m.getTitle());
+            }
+            final Material resolvedMaterial = m;
+            List<Flashcard> saved = resolvedMaterial != null
+                    ? flashcardDao.getFlashcardsByMaterial(resolvedMaterial.getId(), false)
+                    : new ArrayList<>();
+            AppExecutors.getInstance().mainThread().execute(() -> {
+                currentMaterial = resolvedMaterial;
+                if (resolvedMaterial == null) {
+                    binding.tvFlashcardMaterialTitle.setText("No materials uploaded yet");
+                    binding.btnGenerateCards.setEnabled(false);
+                    binding.btnGenerateCards.setAlpha(0.5f);
+                    binding.btnAddCard.setEnabled(false);
+                    binding.btnAddCard.setAlpha(0.5f);
+                } else {
+                    binding.tvFlashcardMaterialTitle.setText(resolvedMaterial.getTitle());
+                }
                 cards.clear();
                 cards.addAll(saved);
                 currentIndex = 0;

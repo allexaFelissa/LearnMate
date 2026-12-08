@@ -1,14 +1,12 @@
 package com.learnmate.app.ui.dashboard;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.learnmate.app.R;
@@ -19,8 +17,11 @@ import com.learnmate.app.core.readiness.ReadinessCalculator;
 import com.learnmate.app.core.readiness.ReadinessService;
 import com.learnmate.app.core.utils.AppExecutors;
 import com.learnmate.app.core.utils.UiUtils;
+import com.learnmate.app.core.utils.UserSessionManager;
 import com.learnmate.app.databinding.ActivityDashboardBinding;
 import com.learnmate.app.model.Material;
+import com.learnmate.app.ui.auth.LoginActivity;
+import com.learnmate.app.ui.flashcard.FlashcardsActivity;
 import com.learnmate.app.ui.material.MaterialAdapter;
 import com.learnmate.app.ui.material.MaterialDetailActivity;
 import com.learnmate.app.ui.material.MyMaterialsActivity;
@@ -37,6 +38,7 @@ public class DashboardActivity extends AppCompatActivity {
     private FlashcardDao flashcardDao;
     private ReadinessService readinessService;
     private MaterialAdapter recentAdapter;
+    private long latestMaterialId = -1L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,13 +75,19 @@ public class DashboardActivity extends AppCompatActivity {
                 startActivity(new Intent(this, StudyTimerActivity.class));
 
         // Top header actions
-        binding.btnHeaderMenu.setOnClickListener(openMaterials);
+        binding.btnHeaderMenu.setOnClickListener(v -> showAccountMenu());
         binding.btnHeaderNotifications.setOnClickListener(v ->
                 Toast.makeText(this, "No new study reminders yet", Toast.LENGTH_SHORT).show());
 
         // Quick stat cards
         binding.cardStatMaterials.setOnClickListener(openMaterials);
-        binding.cardStatFlashcards.setOnClickListener(openMaterials);
+        binding.cardStatFlashcards.setOnClickListener(v -> {
+            Intent intent = new Intent(this, FlashcardsActivity.class);
+            if (latestMaterialId != -1L) {
+                intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, latestMaterialId);
+            }
+            startActivity(intent);
+        });
         binding.cardStatTimer.setOnClickListener(openTimer);
 
         // Readiness banner chips
@@ -126,9 +134,28 @@ public class DashboardActivity extends AppCompatActivity {
         }
     }
 
+    private void showAccountMenu() {
+        String username = UserSessionManager.getUsername(this);
+        new AlertDialog.Builder(this)
+                .setTitle("Signed in as " + username)
+                .setItems(new String[]{"My Materials", "Log Out"}, (dialog, which) -> {
+                    if (which == 0) {
+                        startActivity(new Intent(this, MyMaterialsActivity.class));
+                    } else {
+                        UserSessionManager.logout(this);
+                        Intent intent = new Intent(this, LoginActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    }
+                })
+                .show();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        binding.tvGreeting.setText("Hey, " + UserSessionManager.getUsername(this));
         loadDashboardData();
     }
 
@@ -141,6 +168,7 @@ public class DashboardActivity extends AppCompatActivity {
             ReadinessCalculator.Result readiness = readinessService.buildReport(null).result;
 
             AppExecutors.getInstance().mainThread().execute(() -> {
+                latestMaterialId = recent.isEmpty() ? -1L : recent.get(0).getId();
                 updateReadinessUi(readiness);
                 binding.tvMaterialCount.setText(String.valueOf(materialCount));
                 binding.tvMaterialUnit.setText(materialCount == 1 ? "PDF File" : "PDF Files");

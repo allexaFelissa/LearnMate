@@ -11,13 +11,17 @@
         android:theme="@style/Theme.LearnMate">
 
         <activity
-            android:name=".ui.dashboard.DashboardActivity"
+            android:name=".ui.auth.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.dashboard.DashboardActivity"
+            android:exported="false" />
 
         <activity
             android:name=".ui.material.MyMaterialsActivity"
