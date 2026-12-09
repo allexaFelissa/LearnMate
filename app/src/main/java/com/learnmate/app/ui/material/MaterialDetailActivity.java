@@ -7,19 +7,30 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.learnmate.app.core.db.dao.FlashcardDao;
 import com.learnmate.app.core.db.dao.MaterialDao;
+import com.learnmate.app.core.db.dao.SummaryDao;
 import com.learnmate.app.core.navigation.NavExtras;
 import com.learnmate.app.core.utils.AppExecutors;
 import com.learnmate.app.core.utils.UiUtils;
 import com.learnmate.app.databinding.ActivityMaterialDetailBinding;
+import com.learnmate.app.model.Flashcard;
 import com.learnmate.app.model.Material;
+import com.learnmate.app.model.Summary;
 import com.learnmate.app.ui.flashcard.FlashcardsActivity;
+import com.learnmate.app.ui.quiz.QuizActivity;
+import com.learnmate.app.ui.timer.StudyTimerActivity;
 import com.learnmate.app.ui.summary.AiSummaryActivity;
+
+import java.util.List;
+import java.util.Locale;
 
 public class MaterialDetailActivity extends AppCompatActivity {
 
     private ActivityMaterialDetailBinding binding;
     private MaterialDao materialDao;
+    private FlashcardDao flashcardDao;
+    private SummaryDao summaryDao;
     private long materialId = -1L;
     private Material currentMaterial;
 
@@ -28,10 +39,13 @@ public class MaterialDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMaterialDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "Material Detail", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.scrollContainer);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         materialDao = new MaterialDao(this);
+        flashcardDao = new FlashcardDao(this);
+        summaryDao = new SummaryDao(this);
+
         materialId = getIntent().getLongExtra(NavExtras.EXTRA_MATERIAL_ID, -1L);
         if (materialId == -1L) {
             Toast.makeText(this, "Invalid material ID", Toast.LENGTH_SHORT).show();
@@ -39,53 +53,116 @@ public class MaterialDetailActivity extends AppCompatActivity {
             return;
         }
 
-        binding.btnAiSummary.setOnClickListener(v -> {
-            Intent intent = new Intent(this, AiSummaryActivity.class);
-            intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
-            startActivity(intent);
-        });
+        binding.btnAiSummary.setOnClickListener(v -> openAiSummary());
+        binding.cardSummarySnapshot.setOnClickListener(v -> openAiSummary());
 
-        binding.btnFlashcards.setOnClickListener(v -> {
-            Intent intent = new Intent(this, FlashcardsActivity.class);
-            intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
-            startActivity(intent);
-        });
+        binding.btnFlashcards.setOnClickListener(v -> openFlashcards());
+        binding.cardMaterialMastery.setOnClickListener(v -> openFlashcards());
 
         // Person 2 integration hooks
-        binding.btnTakeQuiz.setOnClickListener(v ->
-                Toast.makeText(this, "Hook for Person 2: QuizActivity (materialId=" + materialId + ")", Toast.LENGTH_SHORT).show());
+        binding.btnTakeQuiz.setOnClickListener(v -> {
+            Intent intent = new Intent(this, QuizActivity.class);
+            intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
+            startActivity(intent);
+        });
 
-        binding.btnStudyTimer.setOnClickListener(v ->
-                Toast.makeText(this, "Hook for Person 2: StudyTimerActivity (materialId=" + materialId + ")", Toast.LENGTH_SHORT).show());
+        binding.btnStudyTimer.setOnClickListener(v -> {
+            Intent intent = new Intent(this, StudyTimerActivity.class);
+            intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
+            startActivity(intent);
+        });
 
         binding.btnDeleteMaterial.setOnClickListener(v -> confirmDelete());
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadMaterial();
+    }
+
+    private void openAiSummary() {
+        Intent intent = new Intent(this, AiSummaryActivity.class);
+        intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
+        startActivity(intent);
+    }
+
+    private void openFlashcards() {
+        Intent intent = new Intent(this, FlashcardsActivity.class);
+        intent.putExtra(NavExtras.EXTRA_MATERIAL_ID, materialId);
+        startActivity(intent);
     }
 
     private void loadMaterial() {
         AppExecutors.getInstance().diskIO().execute(() -> {
             materialDao.touchLastOpened(materialId);
             Material m = materialDao.getMaterialById(materialId);
-            AppExecutors.getInstance().mainThread().execute(() -> {
-                if (m == null) {
+            if (m == null) {
+                AppExecutors.getInstance().mainThread().execute(() -> {
                     Toast.makeText(this, "Material not found", Toast.LENGTH_SHORT).show();
                     finish();
-                    return;
-                }
+                });
+                return;
+            }
+
+            List<Flashcard> cards = flashcardDao.getFlashcardsByMaterial(materialId, false);
+            int mastered = 0;
+            for (Flashcard c : cards) {
+                if (c.isMastered()) mastered++;
+            }
+
+            Summary cachedSummary = summaryDao.getSummary(materialId, Summary.STYLE_CONCISE);
+            if (cachedSummary == null) {
+                cachedSummary = summaryDao.getSummary(materialId, Summary.STYLE_DETAILED);
+            }
+            if (cachedSummary == null) {
+                cachedSummary = summaryDao.getSummary(materialId, Summary.STYLE_EXAM_CHEAT_SHEET);
+            }
+
+            final int finalMastered = mastered;
+            final int totalCards = cards.size();
+            final Summary finalSummary = cachedSummary;
+
+            AppExecutors.getInstance().mainThread().execute(() -> {
                 currentMaterial = m;
                 binding.tvDetailTitle.setText(m.getTitle());
                 String subject = m.getSubjectName() != null ? m.getSubjectName() : "General";
-                int charLen = m.getExtractedText() != null ? m.getExtractedText().length() : 0;
-                binding.tvDetailMeta.setText(subject + " • " + m.getPageCount() + " pages • " + charLen + " chars extracted");
+                binding.tvDetailMeta.setText(subject + " • " + m.getPageCount() + " pages");
 
-                String preview = m.getExtractedText() != null ? m.getExtractedText() : "";
-                if (preview.length() > 1500) {
-                    preview = preview.substring(0, 1500) + "\n\n... [truncated preview]";
+                // Compute helpful reading stats
+                String text = m.getExtractedText() != null ? m.getExtractedText().trim() : "";
+                int words = text.isEmpty() ? 0 : text.split("\\s+").length;
+                int readMins = Math.max(1, (int) Math.ceil(words / 200.0));
+
+                binding.tvReadTimeValue.setText("~" + readMins + "m");
+                binding.tvWordCountValue.setText(formatWordCount(words));
+                binding.tvMaterialMasteryValue.setText(finalMastered + "/" + totalCards);
+
+                if (finalSummary != null && finalSummary.getOverview() != null && !finalSummary.getOverview().trim().isEmpty()) {
+                    binding.tvSummarySnapshotBadge.setText(formatStyleLabel(finalSummary.getStyle()));
+                    binding.tvSummarySnapshotBody.setText(finalSummary.getOverview().trim());
+                    binding.tvSummarySnapshotAction.setText("Read Full Summary →");
+                } else {
+                    binding.tvSummarySnapshotBadge.setText("Not generated");
+                    binding.tvSummarySnapshotBody.setText(
+                            "Generate an AI Summary to see a quick overview, key points, and key terms for this PDF.");
+                    binding.tvSummarySnapshotAction.setText("Generate AI Summary →");
                 }
-                binding.tvExtractedPreview.setText(preview);
             });
         });
+    }
+
+    private String formatWordCount(int words) {
+        if (words >= 1000) {
+            return String.format(Locale.US, "%.1fk", words / 1000.0);
+        }
+        return String.valueOf(words);
+    }
+
+    private String formatStyleLabel(String style) {
+        if (Summary.STYLE_DETAILED.equals(style)) return "Detailed";
+        if (Summary.STYLE_EXAM_CHEAT_SHEET.equals(style)) return "Exam Sheet";
+        return "Concise";
     }
 
     private void confirmDelete() {

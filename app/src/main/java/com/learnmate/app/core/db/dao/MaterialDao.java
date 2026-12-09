@@ -125,6 +125,17 @@ public class MaterialDao {
         }
     }
 
+    /** Material count for one subject (null = all). Added for Person 2's readiness score. */
+    public int getMaterialCount(Long subjectId) {
+        if (subjectId == null) return getMaterialCount();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.rawQuery(
+                "SELECT COUNT(*) FROM " + MaterialsTable.TABLE_NAME + " WHERE " + MaterialsTable.COL_SUBJECT_ID + " = ?",
+                new String[]{String.valueOf(subjectId)})) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
+    }
+
     private List<Material> queryMaterials(String sql, String[] args) {
         List<Material> list = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();

@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class SummaryAiService {
 
-    private static final int MAX_PROMPT_CHARS = 14_000;
+    private static final int MAX_PROMPT_CHARS = 10_000;
 
     private final SummaryDao summaryDao;
     private final Gson gson = new Gson();
@@ -100,8 +100,9 @@ public class SummaryAiService {
             styleInstruction = "Create a concise, easy-to-scan summary with 4-6 key points and 4-6 key terms.";
         }
 
-        return "You are LearnMate, an expert AI study assistant. " + styleInstruction + "\n"
-                + "Write everything in clear English based strictly on the provided study material.\n"
+        return "You are LearnMate, an expert academic study assistant. " + styleInstruction + "\n"
+                + "Write everything in clear, punchy slide-deck style (short bullet points, 1 concise sentence each) based strictly on the academic subject matter below.\n"
+                + "STRICTLY IGNORE class/course metadata such as course codes, lecturer names, university names, semester dates, room numbers, grading rubrics, attendance policies, or slide numbers.\n"
                 + "Return ONLY a valid JSON object matching this exact schema:\n"
                 + "{\n"
                 + "  \"overview\": \"2-4 sentence executive overview of the material\",\n"

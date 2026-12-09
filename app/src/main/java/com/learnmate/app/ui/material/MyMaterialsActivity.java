@@ -51,8 +51,9 @@ public class MyMaterialsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMyMaterialsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBarInsets(binding.rootContainer);
-        UiUtils.setupToolbar(this, binding.toolbar, "My Materials", true);
+        UiUtils.applyGradientHeaderInsets(binding.rootContainer, binding.headerContainer, binding.bottomNav.bottomNavWrapper);
+        UiUtils.setupBottomNav(this, binding.bottomNav, UiUtils.TAB_MATERIALS);
+        binding.btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         subjectDao = new SubjectDao(this);
         materialDao = new MaterialDao(this);
@@ -69,14 +70,6 @@ public class MyMaterialsActivity extends AppCompatActivity {
                 pdfPickerLauncher.launch(new String[]{"application/pdf"}));
 
         binding.btnAddSubject.setOnClickListener(v -> showAddSubjectDialog());
-
-        binding.etSearch.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                loadMaterials();
-            }
-            @Override public void afterTextChanged(Editable s) {}
-        });
 
         binding.spinnerSubjectFilter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -121,10 +114,9 @@ public class MyMaterialsActivity extends AppCompatActivity {
     }
 
     private void loadMaterials() {
-        String query = binding.etSearch.getText().toString();
         Long subjectId = selectedSubjectFilterId;
         AppExecutors.getInstance().diskIO().execute(() -> {
-            List<Material> list = materialDao.filterMaterials(subjectId, query);
+            List<Material> list = materialDao.filterMaterials(subjectId, "");
             AppExecutors.getInstance().mainThread().execute(() -> {
                 adapter.submitList(list);
                 binding.tvEmptyMaterials.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);

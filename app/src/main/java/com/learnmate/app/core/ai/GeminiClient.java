@@ -12,11 +12,15 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import okhttp3.Dns;
 import okhttp3.MediaType;
@@ -26,30 +30,35 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 /**
- * Shared Gemini REST API client used by Person 1 (Summaries & Flashcards)
- * and Person 2 (Quiz generation).
+ * Shared Gemini REST API client used by Summaries, Flashcards, and Quizzes.
  *
  * Features:
+ * - Smartest-free-first model ranking (3.x Flash -> 2.5 Flash -> 3.x Flash-Lite -> 2.5 Flash-Lite -> 2.0 Flash)
+ * - Client-side rate-limit protection: 4s minimum spacing + in-flight request guard + 60s per-model cooldown on HTTP 429
  * - IPv4-first DNS (prevents Android Emulator IPv6 stalls)
- * - Disables thinking tokens (thinkingBudget = 0) on 2.5 Flash models for fast JSON responses
- * - Automatic model discovery + fallback chain on 503 (overloaded), 429, 404, or timeouts
+ * - Disables thinking tokens on 2.5 Flash models for fast, low-token JSON responses
  */
 public class GeminiClient {
 
     private static final String API_BASE = "https://generativelanguage.googleapis.com/v1beta/";
     private static final MediaType JSON_MEDIA_TYPE = MediaType.get("application/json; charset=utf-8");
     private static final int MAX_MODELS_TO_TRY = 4;
+    private static final long MIN_REQUEST_INTERVAL_MS = 4_000L;
+    private static final long MODEL_RATE_LIMIT_COOLDOWN_MS = 60_000L;
 
     private static final List<String> DEFAULT_FALLBACK_MODELS = Arrays.asList(
-            "models/gemini-2.5-flash-lite",
             "models/gemini-2.5-flash",
-            "models/gemini-2.0-flash-lite",
-            "models/gemini-2.0-flash"
+            "models/gemini-2.5-flash-lite",
+            "models/gemini-2.0-flash",
+            "models/gemini-2.0-flash-lite"
     );
 
     private static volatile GeminiClient instance;
     private final OkHttpClient httpClient;
+    private final AtomicBoolean requestInFlight = new AtomicBoolean(false);
+    private final Map<String, Long> modelCooldownUntil = new ConcurrentHashMap<>();
 
+    private volatile long lastRequestTimestampMs = 0L;
     private volatile List<String> cachedCandidateModels = null;
     private volatile String lastUsedModel = "";
 
@@ -65,7 +74,6 @@ public class GeminiClient {
     }
 
     private GeminiClient() {
-        // Prefer IPv4 addresses first to avoid IPv6 timeout stalls on Android Emulators
         Dns ipv4FirstDns = hostname -> {
             List<InetAddress> all = Dns.SYSTEM.lookup(hostname);
             List<InetAddress> ordered = new ArrayList<>(all.size());
@@ -91,13 +99,6 @@ public class GeminiClient {
         return lastUsedModel;
     }
 
-    /**
-     * Generates a response from Gemini asynchronously with automatic failover across models.
-     *
-     * @param prompt     Full prompt text.
-     * @param expectJson If true, sets responseMimeType to application/json.
-     * @param callback   Callback invoked on the Main UI thread.
-     */
     public void generateContent(String prompt, boolean expectJson, AiCallback<String> callback) {
         String apiKey = sanitizeApiKey(BuildConfig.GEMINI_API_KEY);
         if (apiKey.isEmpty() || "YOUR_GEMINI_API_KEY_HERE".equals(apiKey)) {
@@ -105,61 +106,95 @@ public class GeminiClient {
             return;
         }
 
+        if (!requestInFlight.compareAndSet(false, true)) {
+            postError(callback, "An AI request is already running. Please wait a moment.");
+            return;
+        }
+
         AppExecutors.getInstance().networkIO().execute(() -> {
-            List<String> candidates = getOrDiscoverModels(apiKey);
-            int limit = Math.min(candidates.size(), MAX_MODELS_TO_TRY);
-            List<String> failureLog = new ArrayList<>();
-
-            for (int i = 0; i < limit; i++) {
-                String model = candidates.get(i);
-                String shortName = model.replace("models/", "");
-                boolean disableThinking = shouldDisableThinking(model);
-
-                try {
-                    ApiCallResult result = executeGenerate(model, apiKey, buildRequestPayload(prompt, expectJson, disableThinking));
-
-                    // If this specific model rejects thinkingConfig with 400, retry once without thinkingConfig
-                    if (!result.successful && result.code == 400 && disableThinking
-                            && result.body.toLowerCase(Locale.US).contains("thinking")) {
-                        result = executeGenerate(model, apiKey, buildRequestPayload(prompt, expectJson, false));
-                    }
-
-                    if (result.successful) {
-                        String text = extractCandidateText(result.body);
-                        if (text != null && !text.trim().isEmpty()) {
-                            lastUsedModel = shortName;
-                            promoteModel(model);
-                            String cleaned = expectJson ? stripCodeFences(text) : text.trim();
-                            AppExecutors.getInstance().mainThread().execute(() -> callback.onSuccess(cleaned));
-                            return;
-                        }
-                        failureLog.add(shortName + ": empty response");
-                    } else {
-                        String errMsg = extractErrorMessage(result.body);
-                        // Auth/key errors won't be fixed by trying other models
-                        if (result.code == 401 || result.code == 403) {
-                            postError(callback, "Gemini API auth error (" + result.code + "): " + errMsg);
-                            return;
-                        }
-                        failureLog.add(shortName + ": HTTP " + result.code);
-
-                        // Brief backoff before failing over on transient 503/429
-                        if ((result.code == 503 || result.code == 429) && i < limit - 1) {
-                            sleepQuietly(1200);
-                        }
-                    }
-                } catch (IOException e) {
-                    failureLog.add(shortName + ": " + (e.getMessage() != null ? e.getMessage() : "timeout"));
-                    if (i < limit - 1) {
-                        sleepQuietly(800);
-                    }
-                } catch (Exception e) {
-                    failureLog.add(shortName + ": " + e.getMessage());
+            try {
+                // Enforce minimum spacing between API calls to stay well within free-tier RPM
+                long now = System.currentTimeMillis();
+                long elapsed = now - lastRequestTimestampMs;
+                if (lastRequestTimestampMs > 0L && elapsed < MIN_REQUEST_INTERVAL_MS) {
+                    sleepQuietly(MIN_REQUEST_INTERVAL_MS - elapsed);
                 }
-            }
+                lastRequestTimestampMs = System.currentTimeMillis();
 
-            postError(callback, "AI request failed across fallback models (" + String.join(", ", failureLog) + "). Please try again.");
+                List<String> candidates = getOrDiscoverModels(apiKey);
+                List<String> orderedCandidates = prioritizeAvailableModels(candidates);
+                int limit = Math.min(orderedCandidates.size(), MAX_MODELS_TO_TRY);
+                List<String> failureLog = new ArrayList<>();
+
+                for (int i = 0; i < limit; i++) {
+                    String model = orderedCandidates.get(i);
+                    String shortName = model.replace("models/", "");
+                    boolean disableThinking = shouldDisableThinking(model);
+
+                    try {
+                        ApiCallResult result = executeGenerate(model, apiKey, buildRequestPayload(prompt, expectJson, disableThinking));
+
+                        if (!result.successful && result.code == 400 && disableThinking
+                                && result.body.toLowerCase(Locale.US).contains("thinking")) {
+                            result = executeGenerate(model, apiKey, buildRequestPayload(prompt, expectJson, false));
+                        }
+
+                        if (result.successful) {
+                            String text = extractCandidateText(result.body);
+                            if (text != null && !text.trim().isEmpty()) {
+                                lastUsedModel = shortName;
+                                modelCooldownUntil.remove(model);
+                                String cleaned = expectJson ? stripCodeFences(text) : text.trim();
+                                AppExecutors.getInstance().mainThread().execute(() -> callback.onSuccess(cleaned));
+                                return;
+                            }
+                            failureLog.add(shortName + ": empty response");
+                        } else {
+                            String errMsg = extractErrorMessage(result.body);
+                            if (result.code == 401 || result.code == 403) {
+                                postError(callback, "Gemini API auth error (" + result.code + "): " + errMsg);
+                                return;
+                            }
+                            if (result.code == 429) {
+                                modelCooldownUntil.put(model, System.currentTimeMillis() + MODEL_RATE_LIMIT_COOLDOWN_MS);
+                            }
+                            failureLog.add(shortName + ": HTTP " + result.code);
+
+                            if ((result.code == 503 || result.code == 429) && i < limit - 1) {
+                                sleepQuietly(1000);
+                            }
+                        }
+                    } catch (IOException e) {
+                        failureLog.add(shortName + ": " + (e.getMessage() != null ? e.getMessage() : "timeout"));
+                        if (i < limit - 1) {
+                            sleepQuietly(700);
+                        }
+                    } catch (Exception e) {
+                        failureLog.add(shortName + ": " + e.getMessage());
+                    }
+                }
+
+                postError(callback, "AI request failed across fallback models (" + String.join(", ", failureLog) + "). Please try again shortly.");
+            } finally {
+                requestInFlight.set(false);
+            }
         });
+    }
+
+    private List<String> prioritizeAvailableModels(List<String> candidates) {
+        long now = System.currentTimeMillis();
+        List<String> ready = new ArrayList<>();
+        List<String> cooling = new ArrayList<>();
+        for (String model : candidates) {
+            Long until = modelCooldownUntil.get(model);
+            if (until != null && until > now) {
+                cooling.add(model);
+            } else {
+                ready.add(model);
+            }
+        }
+        ready.addAll(cooling);
+        return ready;
     }
 
     private ApiCallResult executeGenerate(String modelPath, String apiKey, JsonObject payload) throws IOException {
@@ -191,20 +226,9 @@ public class GeminiClient {
         return new ArrayList<>(DEFAULT_FALLBACK_MODELS);
     }
 
-    private void promoteModel(String workingModel) {
-        if (cachedCandidateModels == null || cachedCandidateModels.isEmpty()) return;
-        List<String> reordered = new ArrayList<>(cachedCandidateModels.size());
-        reordered.add(workingModel);
-        for (String m : cachedCandidateModels) {
-            if (!m.equals(workingModel)) {
-                reordered.add(m);
-            }
-        }
-        cachedCandidateModels = reordered;
-    }
-
     /**
-     * Queries /v1beta/models and returns an ordered list prioritizing fast Flash-Lite & Flash models.
+     * Queries /v1beta/models and ranks free-tier text models smartest-first:
+     * 3.x Flash -> 2.5 Flash -> 3.x Flash-Lite -> 2.5 Flash-Lite -> 2.0 Flash -> other Gemini Flash.
      */
     private List<String> discoverTextModels(String apiKey) {
         Request request = new Request.Builder()
@@ -213,10 +237,11 @@ public class GeminiClient {
                 .get()
                 .build();
 
-        List<String> flashLite = new ArrayList<>();
-        List<String> flashStable = new ArrayList<>();
+        List<String> flash3 = new ArrayList<>();
+        List<String> flash25 = new ArrayList<>();
+        List<String> flashLite3 = new ArrayList<>();
+        List<String> flashLite25 = new ArrayList<>();
         List<String> flashOther = new ArrayList<>();
-        List<String> otherGemini = new ArrayList<>();
 
         try (Response response = httpClient.newCall(request).execute()) {
             if (!response.isSuccessful() || response.body() == null) return new ArrayList<>();
@@ -232,6 +257,7 @@ public class GeminiClient {
                 String lower = name.toLowerCase(Locale.US);
 
                 if (!lower.contains("gemini")
+                        || !lower.contains("flash")
                         || lower.contains("embedding")
                         || lower.contains("tts")
                         || lower.contains("image")
@@ -239,29 +265,39 @@ public class GeminiClient {
                         || lower.contains("vision")
                         || lower.contains("robotics")
                         || lower.contains("computer-use")
-                        || lower.contains("deep-research")) {
+                        || lower.contains("deep-research")
+                        || lower.contains("exp")) {
                     continue;
                 }
 
-                if (lower.contains("flash-lite") && !lower.contains("preview") && !lower.contains("exp")) {
-                    flashLite.add(name);
-                } else if (lower.contains("flash") && !lower.contains("lite") && !lower.contains("preview") && !lower.contains("exp")) {
-                    flashStable.add(name);
-                } else if (lower.contains("flash")) {
+                boolean isLite = lower.contains("lite");
+                boolean isPreview = lower.contains("preview");
+                if (lower.contains("gemini-3") && !isLite) {
+                    flash3.add(name);
+                } else if (lower.contains("gemini-2.5") && !isLite && !isPreview) {
+                    flash25.add(name);
+                } else if (lower.contains("gemini-3") && isLite) {
+                    flashLite3.add(name);
+                } else if (lower.contains("gemini-2.5") && isLite && !isPreview) {
+                    flashLite25.add(name);
+                } else if (!isPreview) {
                     flashOther.add(name);
-                } else {
-                    otherGemini.add(name);
                 }
             }
         } catch (Exception ignored) {
             return new ArrayList<>();
         }
 
+        // Prefer higher version strings within each tier (e.g. 3.1 before 3.0)
+        Collections.sort(flash3, Collections.reverseOrder());
+        Collections.sort(flashLite3, Collections.reverseOrder());
+
         Set<String> ordered = new LinkedHashSet<>();
-        ordered.addAll(flashLite);
-        ordered.addAll(flashStable);
+        ordered.addAll(flash3);
+        ordered.addAll(flash25);
+        ordered.addAll(flashLite3);
+        ordered.addAll(flashLite25);
         ordered.addAll(flashOther);
-        ordered.addAll(otherGemini);
         return new ArrayList<>(ordered);
     }
 
@@ -308,7 +344,7 @@ public class GeminiClient {
 
         JsonObject generationConfig = new JsonObject();
         generationConfig.addProperty("temperature", expectJson ? 0.3 : 0.6);
-        generationConfig.addProperty("maxOutputTokens", 2048);
+        generationConfig.addProperty("maxOutputTokens", 1536);
         if (expectJson) {
             generationConfig.addProperty("responseMimeType", "application/json");
         }
