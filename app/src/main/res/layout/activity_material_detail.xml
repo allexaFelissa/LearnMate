@@ -85,16 +85,11 @@
                         android:orientation="horizontal"
                         android:padding="16dp">
 
-                        <TextView
-                            android:layout_width="50dp"
-                            android:layout_height="50dp"
-                            android:background="@drawable/bg_badge_blue"
-                            android:gravity="center"
-                            android:letterSpacing="0.06"
-                            android:text="PDF"
-                            android:textColor="@color/badge_blue_fg"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:contentDescription="PDF Material"
+                            android:src="@drawable/ic_3d_materials" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -167,18 +162,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_purple">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="AI Summary"
-                                    android:src="@drawable/ic_sparkles" />
-                            </FrameLayout>
+                                android:contentDescription="AI Summary"
+                                android:src="@drawable/ic_3d_summary" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -223,18 +211,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_orange">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Flashcards"
-                                    android:src="@drawable/ic_flashcards" />
-                            </FrameLayout>
+                                android:contentDescription="Flashcards"
+                                android:src="@drawable/ic_3d_flashcards" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -289,18 +270,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_pink">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Take Quiz"
-                                    android:src="@drawable/ic_quiz" />
-                            </FrameLayout>
+                                android:contentDescription="Take Quiz"
+                                android:src="@drawable/ic_3d_quiz" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -345,18 +319,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_green">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Study Timer"
-                                    android:src="@drawable/ic_timer" />
-                            </FrameLayout>
+                                android:contentDescription="Study Timer"
+                                android:src="@drawable/ic_3d_timer" />
 
                             <LinearLayout
                                 android:layout_width="0dp"

@@ -171,18 +171,11 @@
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="14dp">
 
-                            <FrameLayout
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_badge_blue">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Materials"
-                                    android:src="@drawable/ic_document" />
-                            </FrameLayout>
+                            <ImageView
+                                android:layout_width="42dp"
+                                android:layout_height="42dp"
+                                android:contentDescription="Materials"
+                                android:src="@drawable/ic_3d_materials" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -232,18 +225,11 @@
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="14dp">
 
-                            <FrameLayout
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_badge_orange">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Flashcards"
-                                    android:src="@drawable/ic_flashcards" />
-                            </FrameLayout>
+                            <ImageView
+                                android:layout_width="42dp"
+                                android:layout_height="42dp"
+                                android:contentDescription="Flashcards"
+                                android:src="@drawable/ic_3d_flashcards" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -292,18 +278,11 @@
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="14dp">
 
-                            <FrameLayout
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_badge_green">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Study Timer"
-                                    android:src="@drawable/ic_timer" />
-                            </FrameLayout>
+                            <ImageView
+                                android:layout_width="42dp"
+                                android:layout_height="42dp"
+                                android:contentDescription="Study Timer"
+                                android:src="@drawable/ic_3d_timer" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -537,18 +516,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_purple">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="My Materials"
-                                    android:src="@drawable/ic_upload" />
-                            </FrameLayout>
+                                android:contentDescription="My Materials"
+                                android:src="@drawable/ic_3d_materials" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -597,18 +569,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_green">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Progress Dashboard"
-                                    android:src="@drawable/ic_chart" />
-                            </FrameLayout>
+                                android:contentDescription="Progress Dashboard"
+                                android:src="@drawable/ic_3d_progress" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -667,18 +632,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_pink">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Study Readiness"
-                                    android:src="@drawable/ic_gauge" />
-                            </FrameLayout>
+                                android:contentDescription="Study Readiness"
+                                android:src="@drawable/ic_3d_readiness" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -727,19 +685,11 @@
                             android:orientation="horizontal"
                             android:padding="12dp">
 
-                            <FrameLayout
+                            <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/bg_badge_orange">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="Study Session Timer"
-                                    android:src="@drawable/ic_timer"
-                                    app:tint="@color/badge_orange_fg" />
-                            </FrameLayout>
+                                android:contentDescription="Study Session Timer"
+                                android:src="@drawable/ic_3d_timer" />
 
                             <LinearLayout
                                 android:layout_width="0dp"

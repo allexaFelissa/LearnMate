@@ -17,18 +17,11 @@
         android:paddingHorizontal="14dp"
         android:paddingVertical="12dp">
 
-        <FrameLayout
+        <ImageView
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/bg_badge_pink">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="Quiz attempt"
-                android:src="@drawable/ic_quiz" />
-        </FrameLayout>
+            android:contentDescription="Quiz attempt"
+            android:src="@drawable/ic_3d_quiz" />
 
         <LinearLayout
             android:layout_width="0dp"

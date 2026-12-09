@@ -17,17 +17,12 @@
         android:paddingHorizontal="14dp"
         android:paddingVertical="12dp">
 
-        <!-- Soft Blue PDF Badge -->
-        <TextView
+        <!-- 3D Study Material Icon -->
+        <ImageView
             android:layout_width="42dp"
             android:layout_height="42dp"
-            android:background="@drawable/bg_badge_blue"
-            android:gravity="center"
-            android:letterSpacing="0.06"
-            android:text="PDF"
-            android:textColor="@color/badge_blue_fg"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:contentDescription="PDF Material"
+            android:src="@drawable/ic_3d_materials" />
 
         <!-- Title & Metadata -->
         <LinearLayout
