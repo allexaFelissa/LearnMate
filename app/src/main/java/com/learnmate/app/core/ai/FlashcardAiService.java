@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class FlashcardAiService {
 
-    private static final int MAX_PROMPT_CHARS = 14_000;
+    private static final int MAX_PROMPT_CHARS = 10_000;
     private static final Type FLASHCARD_PAYLOAD_LIST = new TypeToken<List<FlashcardPayload>>() {}.getType();
 
     private final FlashcardDao flashcardDao;
@@ -101,12 +101,16 @@ public class FlashcardAiService {
     }
 
     private String buildPrompt(String title, int count, String materialText) {
-        return "You are LearnMate, an expert AI study assistant.\n"
-                + "Generate exactly " + count + " high-quality revision flashcards in English from the study material below.\n"
-                + "Each flashcard should test a single clear concept, definition, or question.\n"
+        return "You are LearnMate, an expert academic study assistant.\n"
+                + "Generate exactly " + count + " high-quality revision flashcards in English from the academic content below.\n"
+                + "STRICT CONTENT RULES:\n"
+                + "- Focus ONLY on core academic concepts, definitions, mechanisms, formulas, theories, and exam-relevant subject matter.\n"
+                + "- NEVER create flashcards about class/course codes, course numbers, lecturer/instructor names, university/department names, semesters, dates, room numbers, slide/page numbers, grading rubrics, attendance/syllabus policies, copyright notices, or reference lists.\n"
+                + "- Every card must be self-contained (never say 'According to slide 3' or 'In this class').\n"
+                + "- Each flashcard tests a single clear concept with a concise, accurate answer.\n"
                 + "Return ONLY a valid JSON array matching this exact schema:\n"
                 + "[\n"
-                + "  {\"topic\": \"Short subtopic name\", \"front\": \"Question or concept prompt\", \"back\": \"Concise accurate answer\"}\n"
+                + "  {\"topic\": \"Short academic subtopic\", \"front\": \"Conceptual question or term\", \"back\": \"Concise accurate answer\"}\n"
                 + "]\n\n"
                 + "Material Title: " + title + "\n"
                 + "Material Content:\n" + materialText;

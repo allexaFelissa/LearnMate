@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class QuizAiService {
 
-    private static final int MAX_PROMPT_CHARS = 14_000;
+    private static final int MAX_PROMPT_CHARS = 10_000;
     private static final int MAX_EXISTING_TOPICS = 15;
     private static final int MIN_OPTIONS = 2;
     private static final int MAX_OPTIONS = 4;
@@ -133,11 +133,14 @@ public class QuizAiService {
 
     private String buildPrompt(String title, int count, List<String> existingTopics, String materialText) {
         StringBuilder sb = new StringBuilder();
-        sb.append("You are LearnMate, an expert AI study assistant.\n")
+        sb.append("You are LearnMate, an expert academic study assistant.\n")
                 .append("Create exactly ").append(count)
-                .append(" multiple-choice quiz questions from the study material below.\n")
+                .append(" multiple-choice quiz questions from the academic subject matter below.\n")
                 .append("Rules:\n")
                 .append("- Write the questions in the same language as the material.\n")
+                .append("- Focus ONLY on core academic concepts, definitions, mechanisms, formulas, and applied understanding of the subject.\n")
+                .append("- STRICTLY IGNORE all class/course administrative metadata: NEVER ask about course codes, class numbers, lecturer/instructor names, university/department names, semesters, dates, schedules, room numbers, slide/page numbers, grading weights, attendance rules, copyright headers, or reference lists.\n")
+                .append("- Every question must be self-contained (never say 'On slide 4' or 'In this course').\n")
                 .append("- Each question has exactly 4 answer options and exactly one correct answer.\n")
                 .append("- Wrong options must be plausible but clearly incorrect according to the material.\n")
                 .append("- Cover different parts of the material; avoid trivial or duplicate questions.\n")
