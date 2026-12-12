@@ -35,10 +35,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * AI-generated multiple-choice quiz for one material.
- * Flow: SETUP (pick question count) → LOADING (Gemini) → QUESTION (answer + instant feedback) → RESULT (score saved).
- */
 public class QuizActivity extends AppCompatActivity {
 
     private static final String STATE_PHASE = "quiz_phase";
@@ -105,7 +101,6 @@ public class QuizActivity extends AppCompatActivity {
         binding.btnRetakeQuiz.setOnClickListener(v -> resetToSetup());
         binding.btnFinishQuiz.setOnClickListener(v -> finish());
 
-        // Ask before leaving mid-quiz (covers both system back and the toolbar back arrow).
         quitGuard = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
@@ -120,8 +115,6 @@ public class QuizActivity extends AppCompatActivity {
         render();
         loadMaterial();
     }
-
-    // ==================== Data loading ====================
 
     private void loadMaterial() {
         AppExecutors.getInstance().diskIO().execute(() -> {
@@ -148,7 +141,6 @@ public class QuizActivity extends AppCompatActivity {
                             attempts.size(), best, attempts.get(0).getPercentage()));
                 }
 
-                // In case the quiz was finished before the material finished loading (e.g. after rotation).
                 if (phase == Phase.RESULT) saveResultIfNeeded();
                 render();
             });
@@ -188,8 +180,6 @@ public class QuizActivity extends AppCompatActivity {
             }
         });
     }
-
-    // ==================== Rendering ====================
 
     private void render() {
         binding.setupContainer.setVisibility(phase == Phase.SETUP || phase == Phase.LOADING ? View.VISIBLE : View.GONE);
@@ -310,8 +300,6 @@ public class QuizActivity extends AppCompatActivity {
         binding.tvTopicBreakdown.setText(breakdown.toString());
     }
 
-    // ==================== Actions ====================
-
     private void onOptionSelected(int index) {
         if (phase != Phase.QUESTION || answers[currentIndex] != NOT_ANSWERED) return;
         answers[currentIndex] = index;
@@ -337,7 +325,7 @@ public class QuizActivity extends AppCompatActivity {
         currentIndex = 0;
         resultSaved = false;
         render();
-        loadMaterial(); // refresh attempt history
+        loadMaterial();
     }
 
     private void confirmQuit() {
@@ -349,8 +337,6 @@ public class QuizActivity extends AppCompatActivity {
                 .show();
     }
 
-    // ==================== Scoring & saving ====================
-
     private int computeScore() {
         int score = 0;
         for (int i = 0; i < questions.size(); i++) {
@@ -359,7 +345,6 @@ public class QuizActivity extends AppCompatActivity {
         return score;
     }
 
-    /** Correct/total per topic for this quiz, in the order topics first appear. Topic names are case-insensitive. */
     private List<TopicPerformance> buildTopicResults() {
         Map<String, TopicPerformance> byTopic = new LinkedHashMap<>();
         for (int i = 0; i < questions.size(); i++) {
@@ -390,12 +375,9 @@ public class QuizActivity extends AppCompatActivity {
         });
     }
 
-    // ==================== State (rotation) ====================
-
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        // A Gemini request in flight is lost on rotation, so fall back to SETUP.
         Phase savedPhase = phase == Phase.LOADING ? Phase.SETUP : phase;
         outState.putString(STATE_PHASE, savedPhase.name());
         outState.putString(STATE_QUESTIONS, gson.toJson(questions));

@@ -1,9 +1,5 @@
 package com.learnmate.app.model;
 
-/**
- * A saved Study Readiness calculation (0–100). subjectId == null means overall readiness.
- * This is an estimate, not a prediction of the actual exam score.
- */
 public class ReadinessSnapshot {
     private long id;
     private Long subjectId;

@@ -125,7 +125,6 @@ public class MaterialDao {
         }
     }
 
-    /** Material count for one subject (null = all). Added for Person 2's readiness score. */
     public int getMaterialCount(Long subjectId) {
         if (subjectId == null) return getMaterialCount();
         SQLiteDatabase db = dbHelper.getReadableDatabase();

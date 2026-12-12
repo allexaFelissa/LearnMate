@@ -14,10 +14,6 @@ import com.learnmate.app.model.TopicPerformance;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Gathers data from the DAOs, runs ReadinessCalculator, and records snapshots for trend tracking.
- * All methods hit SQLite: call them from AppExecutors.diskIO(), never the main thread.
- */
 public class ReadinessService {
 
     private static final long SEVEN_DAYS_MS = 7L * 24 * 60 * 60 * 1000;
@@ -31,9 +27,7 @@ public class ReadinessService {
         public int quizzedMaterials;
         public int totalMaterials;
         public long studySecondsLast7Days;
-        /** Most recent earlier snapshot with a different score (for "up/down since ..."), or null. */
         public ReadinessSnapshot previous;
-        /** True when no snapshot existed before this check. */
         public boolean firstCheck;
     }
 
@@ -52,7 +46,6 @@ public class ReadinessService {
         readinessDao = new ReadinessDao(app);
     }
 
-    /** Calculates readiness for a subject (null = all subjects) without saving anything. */
     public Report buildReport(Long subjectId) {
         List<QuizAttempt> attempts = subjectId == null
                 ? quizAttemptDao.getRecentAttempts(ReadinessCalculator.RECENT_QUIZ_COUNT)
@@ -80,10 +73,6 @@ public class ReadinessService {
         return report;
     }
 
-    /**
-     * Calculates readiness, finds the trend vs earlier snapshots, and saves a new snapshot when the score
-     * changed by at least 1 point or the last snapshot is over a day old (avoids one row per screen open).
-     */
     public Report buildReportAndSaveSnapshot(Long subjectId) {
         Report report = buildReport(subjectId);
         if (!report.result.hasEnoughData) return report;

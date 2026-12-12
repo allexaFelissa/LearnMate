@@ -1,12 +1,9 @@
 package com.learnmate.app.model;
 
-/**
- * One completed study-timer session. Material and subject are optional (null = general study).
- */
 public class StudySession {
     private long id;
     private Long materialId;
-    private String materialTitle; // Populated via JOIN for display convenience
+    private String materialTitle;
     private Long subjectId;
     private long durationSeconds;
     private long completedAt;

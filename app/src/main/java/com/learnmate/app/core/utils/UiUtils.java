@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -123,14 +124,19 @@ public final class UiUtils {
         if (active) {
             tab.setBackgroundResource(R.drawable.bg_nav_tab_active);
             tab.setElevation(4f);
-            label.setTypeface(null, Typeface.BOLD);
+            setFontStyle(label, Typeface.BOLD);
         } else {
             tab.setBackground(null);
             tab.setElevation(0f);
-            label.setTypeface(null, Typeface.NORMAL);
+            setFontStyle(label, Typeface.NORMAL);
         }
         icon.setImageTintList(ColorStateList.valueOf(color));
         label.setTextColor(color);
+    }
+
+    public static void setFontStyle(TextView view, int style) {
+        Typeface lexend = ResourcesCompat.getFont(view.getContext(), R.font.lexend);
+        view.setTypeface(lexend, style);
     }
 
     private static void switchToTab(AppCompatActivity activity, Class<?> target, boolean finishCurrent) {

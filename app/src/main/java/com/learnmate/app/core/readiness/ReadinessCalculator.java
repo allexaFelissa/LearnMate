@@ -3,20 +3,6 @@ package com.learnmate.app.core.readiness;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Pure-Java Study Readiness formula (no Android dependencies, so it can be unit-tested).
- *
- * <pre>
- * readiness = 40% quiz results + 35% topic mastery + 25% study progress      (all parts 0–100)
- *
- * quiz results   = average of the most recent quiz percentages (up to RECENT_QUIZ_COUNT)
- * topic mastery  = overall correct / answered across all topics
- * study progress = 50% material coverage (materials quizzed / total materials)
- *                + 50% study time (last 7 days vs WEEKLY_STUDY_TARGET_SECONDS, capped at 100%)
- * </pre>
- *
- * The result is an estimate of preparation, not a prediction of an actual exam score.
- */
 public final class ReadinessCalculator {
     private ReadinessCalculator() {}
 
@@ -25,7 +11,7 @@ public final class ReadinessCalculator {
     public static final double WEIGHT_PROGRESS = 0.25;
 
     public static final int RECENT_QUIZ_COUNT = 5;
-    public static final long WEEKLY_STUDY_TARGET_SECONDS = 3 * 60 * 60; // 3 hours
+    public static final long WEEKLY_STUDY_TARGET_SECONDS = 3 * 60 * 60;
 
     public enum Level {
         NOT_READY("Not ready yet"),
@@ -48,9 +34,7 @@ public final class ReadinessCalculator {
     }
 
     public static class Input {
-        /** Quiz percentages (0–100), newest first. Only the first RECENT_QUIZ_COUNT are used. */
         public List<Double> recentQuizPercentages = new ArrayList<>();
-        /** Overall topic mastery 0–100, or null when no topic data exists yet. */
         public Double topicMastery;
         public int quizzedMaterials;
         public int totalMaterials;
@@ -59,12 +43,12 @@ public final class ReadinessCalculator {
 
     public static class Result {
         public boolean hasEnoughData;
-        public double score;          // 0–100
-        public double quizScore;      // 0–100
-        public double masteryScore;   // 0–100
-        public double progressScore;  // 0–100
-        public double coverageScore;  // 0–100
-        public double studyTimeScore; // 0–100
+        public double score;
+        public double quizScore;
+        public double masteryScore;
+        public double progressScore;
+        public double coverageScore;
+        public double studyTimeScore;
         public Level level = Level.NOT_READY;
     }
 
@@ -81,7 +65,6 @@ public final class ReadinessCalculator {
         for (int i = 0; i < quizCount; i++) sum += clamp(in.recentQuizPercentages.get(i));
         r.quizScore = sum / quizCount;
 
-        // Fall back to quiz results if no per-topic data was recorded.
         r.masteryScore = in.topicMastery != null ? clamp(in.topicMastery) : r.quizScore;
 
         r.coverageScore = in.totalMaterials > 0

@@ -43,13 +43,11 @@ public class ReadinessCalculatorTest {
     @Test
     public void weightedFormula_matchesHandCalculation() {
         ReadinessCalculator.Input in = new ReadinessCalculator.Input();
-        in.recentQuizPercentages = Arrays.asList(80.0, 60.0);       // quiz = 70
-        in.topicMastery = 50.0;                                      // mastery = 50
+        in.recentQuizPercentages = Arrays.asList(80.0, 60.0);
+        in.topicMastery = 50.0;
         in.quizzedMaterials = 1;
-        in.totalMaterials = 4;                                       // coverage = 25
-        in.studySecondsLast7Days = ReadinessCalculator.WEEKLY_STUDY_TARGET_SECONDS / 2; // time = 50
-        // progress = 0.5*25 + 0.5*50 = 37.5
-        // score = 0.40*70 + 0.35*50 + 0.25*37.5 = 28 + 17.5 + 9.375 = 54.875
+        in.totalMaterials = 4;
+        in.studySecondsLast7Days = ReadinessCalculator.WEEKLY_STUDY_TARGET_SECONDS / 2;
 
         ReadinessCalculator.Result r = ReadinessCalculator.calculate(in);
 
@@ -62,7 +60,6 @@ public class ReadinessCalculatorTest {
     @Test
     public void onlyMostRecentQuizzesCount() {
         ReadinessCalculator.Input in = new ReadinessCalculator.Input();
-        // Newest first: five 100s, then an old 0 that should be ignored.
         in.recentQuizPercentages = Arrays.asList(100.0, 100.0, 100.0, 100.0, 100.0, 0.0);
         in.topicMastery = 100.0;
 

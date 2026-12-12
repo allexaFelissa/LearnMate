@@ -13,10 +13,6 @@ import com.learnmate.app.model.QuizAttempt;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Saves and reads quiz attempts. Percentages are on a 0–100 scale.
- * Subject filters go through materials.subject_id because quiz_attempts only stores material_id.
- */
 public class QuizAttemptDao {
     private final LearnMateDbHelper dbHelper;
 
@@ -50,7 +46,6 @@ public class QuizAttemptDao {
         return id;
     }
 
-    /** All attempts, newest first. */
     public List<QuizAttempt> getAllAttempts() {
         return queryAttempts(BASE_SELECT + "ORDER BY q." + QuizAttemptsTable.COL_TAKEN_AT + " DESC", null);
     }
@@ -85,10 +80,6 @@ public class QuizAttemptDao {
         }
     }
 
-    /**
-     * Average quiz percentage (0–100). Pass null for all subjects.
-     * Returns 0 when there are no attempts yet.
-     */
     public double getAveragePercentage(Long subjectId) {
         String sql = "SELECT AVG(q." + QuizAttemptsTable.COL_PERCENTAGE + ") "
                 + "FROM " + QuizAttemptsTable.TABLE_NAME + " q "
@@ -102,7 +93,6 @@ public class QuizAttemptDao {
         return queryDouble(sql, args);
     }
 
-    /** Best percentage ever reached on a material (0–100), or 0 if never quizzed. */
     public double getBestPercentageForMaterial(long materialId) {
         return queryDouble(
                 "SELECT MAX(" + QuizAttemptsTable.COL_PERCENTAGE + ") FROM " + QuizAttemptsTable.TABLE_NAME
@@ -111,10 +101,6 @@ public class QuizAttemptDao {
         );
     }
 
-    /**
-     * Number of distinct materials that have at least one quiz attempt. Pass null for all subjects.
-     * Useful for the "study progress" part of the readiness score.
-     */
     public int getQuizzedMaterialCount(Long subjectId) {
         String sql = "SELECT COUNT(DISTINCT q." + QuizAttemptsTable.COL_MATERIAL_ID + ") "
                 + "FROM " + QuizAttemptsTable.TABLE_NAME + " q "

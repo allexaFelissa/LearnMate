@@ -5,5 +5,85 @@
         <item name="android:windowBackground">@color/surface</item>
         <item name="android:statusBarColor">@color/primary</item>
         <item name="android:windowLightStatusBar">false</item>
+
+        <item name="android:fontFamily">@font/lexend</item>
+        <item name="fontFamily">@font/lexend</item>
+
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LearnMate.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LearnMate.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LearnMate.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LearnMate.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LearnMate.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LearnMate.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LearnMate.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LearnMate.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LearnMate.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LearnMate.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LearnMate.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LearnMate.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LearnMate.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LearnMate.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LearnMate.LabelSmall</item>
+    </style>
+
+    <style name="TextAppearance.LearnMate.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
+    </style>
+    <style name="TextAppearance.LearnMate.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/lexend</item>
+        <item name="android:fontFamily">@font/lexend</item>
     </style>
 </resources>

@@ -31,10 +31,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Learning progress overview: quiz count, average score, study time, Weak Topics, topic mastery and
- * recent quiz attempts. Can be filtered by subject.
- */
 public class ProgressDashboardActivity extends AppCompatActivity {
 
     private static final String STATE_SUBJECT_POSITION = "progress_subject_position";
@@ -48,7 +44,6 @@ public class ProgressDashboardActivity extends AppCompatActivity {
     private TopicPerformanceDao topicPerformanceDao;
     private SubjectDao subjectDao;
 
-    /** Parallel to the spinner entries; index 0 is "All subjects" (null). */
     private final List<Long> subjectIds = new ArrayList<>();
     private int selectedPosition = 0;
 
@@ -80,7 +75,7 @@ public class ProgressDashboardActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        loadData(); // refresh after taking a quiz or finishing a timer session
+        loadData();
     }
 
     @Override
@@ -88,8 +83,6 @@ public class ProgressDashboardActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_SUBJECT_POSITION, selectedPosition);
     }
-
-    // ==================== Loading ====================
 
     private void loadSubjects() {
         AppExecutors.getInstance().diskIO().execute(() -> {
@@ -172,8 +165,6 @@ public class ProgressDashboardActivity extends AppCompatActivity {
             });
         });
     }
-
-    // ==================== Rendering ====================
 
     private void renderTopics(LinearLayout container, List<TopicPerformance> topics, boolean showSubject) {
         container.removeAllViews();
