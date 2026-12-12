@@ -39,7 +39,6 @@
             android:name=".ui.flashcard.FlashcardsActivity"
             android:exported="false" />
 
-        <!-- Person 2: Quiz & Learning Progress -->
         <activity
             android:name=".ui.quiz.QuizActivity"
             android:exported="false" />

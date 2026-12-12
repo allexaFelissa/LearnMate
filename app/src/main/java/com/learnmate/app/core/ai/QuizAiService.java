@@ -18,10 +18,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Generates multiple-choice quiz questions from a Material using GeminiClient.
- * Questions are returned to the caller (not saved); QuizActivity saves the score and topic results.
- */
 public class QuizAiService {
 
     private static final int MAX_PROMPT_CHARS = 10_000;
@@ -37,9 +33,6 @@ public class QuizAiService {
         this.topicPerformanceDao = new TopicPerformanceDao(context.getApplicationContext());
     }
 
-    /**
-     * Calls Gemini to generate {@code count} multiple-choice questions. The callback runs on the main thread.
-     */
     public void generateQuiz(Material material, int count, AiCallback<List<QuizQuestion>> callback) {
         if (material == null) {
             callback.onError("Material not found.");
@@ -54,7 +47,6 @@ public class QuizAiService {
         int safeCount = Math.max(3, Math.min(count, 20));
 
         AppExecutors.getInstance().diskIO().execute(() -> {
-            // Existing topic names for this subject, so Gemini reuses them and Weak Topics stays consistent.
             List<String> existingTopics = new ArrayList<>();
             for (TopicPerformance t : topicPerformanceDao.getTopicsBySubject(material.getSubjectId())) {
                 if (existingTopics.size() >= MAX_EXISTING_TOPICS) break;
@@ -87,7 +79,6 @@ public class QuizAiService {
     }
 
     private List<QuizQuestion> parseQuestions(String json) {
-        // Accept either a bare array or an object like {"questions": [...]}.
         JsonElement root = JsonParser.parseString(json);
         if (root.isJsonObject() && root.getAsJsonObject().has("questions")) {
             root = root.getAsJsonObject().get("questions");
@@ -111,7 +102,6 @@ public class QuizAiService {
             }
             if (hasBlankOption) continue;
 
-            // Shuffle options so the correct answer isn't always in the same position.
             List<Integer> order = new ArrayList<>();
             for (int i = 0; i < p.options.size(); i++) order.add(i);
             Collections.shuffle(order);

@@ -13,9 +13,6 @@ import com.learnmate.app.model.StudySession;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Saves and reads study-timer sessions. Durations are in seconds.
- */
 public class StudySessionDao {
     private final LearnMateDbHelper dbHelper;
 
@@ -55,7 +52,6 @@ public class StudySessionDao {
         return id;
     }
 
-    /** All sessions, newest first. */
     public List<StudySession> getAllSessions() {
         return querySessions(BASE_SELECT + "ORDER BY s." + StudySessionsTable.COL_COMPLETED_AT + " DESC", null);
     }
@@ -74,13 +70,11 @@ public class StudySessionDao {
         }
     }
 
-    /** Total seconds studied across all sessions. */
     public long getTotalStudySeconds() {
         return queryLong("SELECT SUM(" + StudySessionsTable.COL_DURATION_SECONDS + ") FROM "
                 + StudySessionsTable.TABLE_NAME, null);
     }
 
-    /** Total seconds studied since a timestamp (e.g. start of today or of this week), in epoch millis. */
     public long getTotalStudySecondsSince(long sinceMillis) {
         return queryLong(
                 "SELECT SUM(" + StudySessionsTable.COL_DURATION_SECONDS + ") FROM " + StudySessionsTable.TABLE_NAME
@@ -89,11 +83,6 @@ public class StudySessionDao {
         );
     }
 
-    /**
-     * Total seconds studied since a timestamp (epoch millis; 0 = all time), optionally for one subject.
-     *
-     * @param subjectId null for all subjects
-     */
     public long getTotalStudySeconds(Long subjectId, long sinceMillis) {
         String sql = "SELECT SUM(" + StudySessionsTable.COL_DURATION_SECONDS + ") FROM " + StudySessionsTable.TABLE_NAME
                 + " WHERE " + StudySessionsTable.COL_COMPLETED_AT + " >= ?";
@@ -104,7 +93,6 @@ public class StudySessionDao {
         return queryLong(sql, new String[]{String.valueOf(sinceMillis)});
     }
 
-    /** Total seconds studied for one subject. */
     public long getTotalStudySecondsForSubject(long subjectId) {
         return queryLong(
                 "SELECT SUM(" + StudySessionsTable.COL_DURATION_SECONDS + ") FROM " + StudySessionsTable.TABLE_NAME
@@ -113,7 +101,6 @@ public class StudySessionDao {
         );
     }
 
-    /** Total seconds studied for one material. */
     public long getTotalStudySecondsForMaterial(long materialId) {
         return queryLong(
                 "SELECT SUM(" + StudySessionsTable.COL_DURATION_SECONDS + ") FROM " + StudySessionsTable.TABLE_NAME

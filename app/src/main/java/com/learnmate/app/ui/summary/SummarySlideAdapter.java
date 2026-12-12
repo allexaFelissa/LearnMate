@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.learnmate.app.R;
+import com.learnmate.app.core.utils.UiUtils;
 import com.learnmate.app.databinding.ItemSummarySlideBinding;
 import com.learnmate.app.model.Summary;
 
@@ -124,7 +125,7 @@ public class SummarySlideAdapter extends RecyclerView.Adapter<SummarySlideAdapte
         badge.setLayoutParams(badgeLp);
         badge.setGravity(Gravity.CENTER);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        badge.setTypeface(null, Typeface.BOLD);
+        UiUtils.setFontStyle(badge, Typeface.BOLD);
         if (number > 0) {
             badge.setText(String.format(Locale.US, "%02d", number));
             badge.setBackgroundResource(R.drawable.bg_badge_blue);
@@ -161,7 +162,7 @@ public class SummarySlideAdapter extends RecyclerView.Adapter<SummarySlideAdapte
         tvTerm.setText(kt.getTerm());
         tvTerm.setTextColor(ContextCompat.getColor(ctx, R.color.primary));
         tvTerm.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-        tvTerm.setTypeface(null, Typeface.BOLD);
+        UiUtils.setFontStyle(tvTerm, Typeface.BOLD);
 
         TextView tvDef = new TextView(ctx);
         LinearLayout.LayoutParams defLp = new LinearLayout.LayoutParams(

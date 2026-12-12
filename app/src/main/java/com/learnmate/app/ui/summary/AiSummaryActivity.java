@@ -124,11 +124,11 @@ public class AiSummaryActivity extends AppCompatActivity {
         if (selected) {
             tab.setBackgroundResource(R.drawable.bg_pill_primary);
             tab.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
-            tab.setTypeface(null, Typeface.BOLD);
+            UiUtils.setFontStyle(tab, Typeface.BOLD);
         } else {
             tab.setBackground(null);
             tab.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            tab.setTypeface(null, Typeface.NORMAL);
+            UiUtils.setFontStyle(tab, Typeface.NORMAL);
         }
     }
 

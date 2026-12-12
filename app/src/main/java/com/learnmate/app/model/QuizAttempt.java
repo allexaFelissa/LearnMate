@@ -1,13 +1,10 @@
 package com.learnmate.app.model;
 
-/**
- * One finished quiz run for a material. Percentage is stored on a 0–100 scale.
- */
 public class QuizAttempt {
     private long id;
     private long materialId;
-    private String materialTitle; // Populated via JOIN for display convenience
-    private long subjectId;       // Populated via JOIN (materials.subject_id)
+    private String materialTitle;
+    private long subjectId;
     private int score;
     private int totalQuestions;
     private double percentage;

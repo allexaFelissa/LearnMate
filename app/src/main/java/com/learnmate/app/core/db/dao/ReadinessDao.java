@@ -12,10 +12,6 @@ import com.learnmate.app.model.ReadinessSnapshot;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Stores Study Readiness snapshots (0–100) so the app can show the latest score and its history.
- * subjectId == null means the overall (all subjects) readiness.
- */
 public class ReadinessDao {
     private final LearnMateDbHelper dbHelper;
 
@@ -40,13 +36,11 @@ public class ReadinessDao {
         return id;
     }
 
-    /** Most recent snapshot for a subject (or overall when subjectId is null), or null if none yet. */
     public ReadinessSnapshot getLatestSnapshot(Long subjectId) {
         List<ReadinessSnapshot> list = getHistory(subjectId, 1);
         return list.isEmpty() ? null : list.get(0);
     }
 
-    /** Snapshots for a subject (or overall when subjectId is null), newest first. */
     public List<ReadinessSnapshot> getHistory(Long subjectId, int limit) {
         String selection;
         String[] args;

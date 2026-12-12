@@ -1,12 +1,9 @@
 package com.learnmate.app.model;
 
-/**
- * Running correct/total tally for one topic within a subject. Mastery is on a 0–100 scale.
- */
 public class TopicPerformance {
     private long id;
     private long subjectId;
-    private String subjectName; // Populated via JOIN for display convenience
+    private String subjectName;
     private String topicName;
     private int correctCount;
     private int totalCount;
@@ -15,7 +12,6 @@ public class TopicPerformance {
 
     public TopicPerformance() {}
 
-    /** Convenience constructor for a per-quiz result to pass into TopicPerformanceDao.recordResults(). */
     public TopicPerformance(String topicName, int correctCount, int totalCount) {
         this.topicName = topicName;
         this.correctCount = correctCount;

@@ -35,14 +35,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Study session timer with focus-length countdown (15/25/45/60 min) or an open-ended stopwatch.
- *
- * The running session is stored as timestamps in SharedPreferences (not a ticking counter), so it keeps
- * counting through rotation, leaving the screen, or the app being closed. Only one session runs at a time:
- * if a session is active, it is shown no matter which material the screen was opened from.
- * Optional extra: NavExtras.EXTRA_MATERIAL_ID (ties the session to that material and its subject).
- */
 public class StudyTimerActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "study_timer";
@@ -56,7 +48,6 @@ public class StudyTimerActivity extends AppCompatActivity {
 
     private static final String STATE_SELECTED_SUBJECT = "timer_selected_subject";
 
-    /** Sessions shorter than this are not saved. */
     private static final long MIN_SAVE_SECONDS = 30;
     private static final long TICK_MS = 250;
 
@@ -76,17 +67,16 @@ public class StudyTimerActivity extends AppCompatActivity {
     };
 
     private long intentMaterialId = -1L;
-    private Material material; // material of the active session, or of the Intent when idle
+    private Material material;
     private final List<Subject> subjects = new ArrayList<>();
     private final Map<Long, String> subjectNames = new HashMap<>();
     private long pendingSubjectId = -1L;
 
-    // Session state (mirrors SharedPreferences)
     private boolean active;
     private boolean running;
-    private long startedAt;      // wall-clock millis when the current running stretch began
-    private long accumulatedMs;  // time banked from earlier running stretches (before pauses)
-    private long targetMs;       // 0 = stopwatch (no limit)
+    private long startedAt;
+    private long accumulatedMs;
+    private long targetMs;
     private long sessionMaterialId = -1L;
     private long sessionSubjectId = -1L;
     private boolean completing = false;
@@ -141,8 +131,6 @@ public class StudyTimerActivity extends AppCompatActivity {
         outState.putLong(STATE_SELECTED_SUBJECT, selected != null ? selected.getId() : -1L);
     }
 
-    // ==================== Loading ====================
-
     private void loadContextAndStats() {
         long materialToLoad = active ? sessionMaterialId : intentMaterialId;
         long startOfToday = startOfTodayMillis();
@@ -184,8 +172,6 @@ public class StudyTimerActivity extends AppCompatActivity {
         }
         pendingSubjectId = -1L;
     }
-
-    // ==================== Timer actions ====================
 
     private void onStartPauseClicked() {
         if (!active) {
@@ -246,7 +232,6 @@ public class StudyTimerActivity extends AppCompatActivity {
 
     private void tick() {
         if (active && running && targetMs > 0 && !completing && elapsedMs() >= targetMs) {
-            // Countdown finished (possibly while the user was away): save exactly the target length.
             completing = true;
             saveAndReset(targetMs / 1000, true);
             return;
@@ -282,10 +267,7 @@ public class StudyTimerActivity extends AppCompatActivity {
         });
     }
 
-    // ==================== Rendering ====================
-
     private void render() {
-        // Context line
         String context;
         if (material != null) {
             String subject = material.getSubjectName() != null ? material.getSubjectName() : "General";
@@ -299,7 +281,6 @@ public class StudyTimerActivity extends AppCompatActivity {
 
         binding.subjectPickerContainer.setVisibility(material == null && !active ? View.VISIBLE : View.GONE);
 
-        // Duration chips are locked once a session has started
         if (active) binding.chipGroupDuration.check(chipIdForTarget(targetMs));
         for (int i = 0; i < binding.chipGroupDuration.getChildCount(); i++) {
             binding.chipGroupDuration.getChildAt(i).setEnabled(!active);
@@ -323,7 +304,7 @@ public class StudyTimerActivity extends AppCompatActivity {
 
         if (countdown) {
             long remaining = Math.max(0L, target - elapsed);
-            binding.tvTimerDisplay.setText(formatClock((remaining + 999) / 1000)); // round up: shows 25:00 at start
+            binding.tvTimerDisplay.setText(formatClock((remaining + 999) / 1000));
             binding.pbTimer.setVisibility(View.VISIBLE);
             binding.pbTimer.setProgress((int) Math.min(1000, elapsed * 1000 / target));
         } else {
@@ -354,8 +335,6 @@ public class StudyTimerActivity extends AppCompatActivity {
         }
         return sb.toString();
     }
-
-    // ==================== State helpers ====================
 
     private long elapsedMs() {
         long total = accumulatedMs + (running ? System.currentTimeMillis() - startedAt : 0L);
@@ -429,7 +408,6 @@ public class StudyTimerActivity extends AppCompatActivity {
         return cal.getTimeInMillis();
     }
 
-    /** 1500 → "25:00", 3725 → "1:02:05" */
     private static String formatClock(long totalSeconds) {
         long h = totalSeconds / 3600;
         long m = (totalSeconds % 3600) / 60;

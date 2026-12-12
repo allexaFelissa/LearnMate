@@ -27,10 +27,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Study Readiness: an estimated preparation score (0–100) from quiz results, topic mastery and study
- * progress, with a breakdown, trend, and suggestions. Not a prediction of the actual exam score.
- */
 public class StudyReadinessActivity extends AppCompatActivity {
 
     private static final String STATE_SUBJECT_POSITION = "readiness_subject_position";
@@ -39,7 +35,6 @@ public class StudyReadinessActivity extends AppCompatActivity {
     private ReadinessService readinessService;
     private SubjectDao subjectDao;
 
-    /** Parallel to spinner entries; index 0 = "All subjects" (null). */
     private final List<Long> subjectIds = new ArrayList<>();
     private int selectedPosition = 0;
 
@@ -84,8 +79,6 @@ public class StudyReadinessActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_SUBJECT_POSITION, selectedPosition);
     }
-
-    // ==================== Loading ====================
 
     private void loadSubjects() {
         AppExecutors.getInstance().diskIO().execute(() -> {
@@ -140,8 +133,6 @@ public class StudyReadinessActivity extends AppCompatActivity {
             });
         });
     }
-
-    // ==================== Rendering ====================
 
     private void render(ReadinessService.Report report) {
         ReadinessCalculator.Result r = report.result;

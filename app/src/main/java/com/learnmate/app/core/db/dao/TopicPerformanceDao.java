@@ -14,14 +14,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Per-topic correct/total tallies used by the Weak Topics tracker and the readiness score.
- * Mastery = correct / total * 100. Topic names are matched case-insensitively per subject.
- */
 public class TopicPerformanceDao {
-    /** A topic is "weak" when mastery is below this (0–100)... */
     public static final double WEAK_MASTERY_THRESHOLD = 60.0;
-    /** ...and at least this many questions on it have been answered. */
     public static final int WEAK_MIN_QUESTIONS = 2;
 
     private final LearnMateDbHelper dbHelper;
@@ -43,15 +37,10 @@ public class TopicPerformanceDao {
         this.dbHelper = LearnMateDbHelper.getInstance(context);
     }
 
-    /** Adds one topic's result from a finished quiz to the running tally. */
     public void recordResult(long subjectId, String topicName, int correct, int total) {
         recordResults(subjectId, Collections.singletonList(new TopicPerformance(topicName, correct, total)));
     }
 
-    /**
-     * Adds every topic's result from one finished quiz in a single transaction.
-     * Each item only needs topicName, correctCount and totalCount set (use the 3-arg constructor).
-     */
     public void recordResults(long subjectId, List<TopicPerformance> quizResults) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         long now = System.currentTimeMillis();
@@ -102,12 +91,10 @@ public class TopicPerformanceDao {
         }
     }
 
-    /** All topics, weakest first. */
     public List<TopicPerformance> getAllTopics() {
         return queryTopics(BASE_SELECT + "ORDER BY t." + TopicPerformanceTable.COL_MASTERY_SCORE + " ASC", null);
     }
 
-    /** Topics for one subject, weakest first. */
     public List<TopicPerformance> getTopicsBySubject(long subjectId) {
         return queryTopics(
                 BASE_SELECT + "WHERE t." + TopicPerformanceTable.COL_SUBJECT_ID + " = ? "
@@ -116,17 +103,10 @@ public class TopicPerformanceDao {
         );
     }
 
-    /** Weak topics using the app-wide thresholds above. subjectId null = all subjects. */
     public List<TopicPerformance> getWeakTopics(Long subjectId, int limit) {
         return getWeakTopics(subjectId, WEAK_MASTERY_THRESHOLD, WEAK_MIN_QUESTIONS, limit);
     }
 
-    /**
-     * Weak topics: mastery below {@code masteryThreshold} (0–100) with at least {@code minQuestions}
-     * answered, so one unlucky question doesn't flag a topic. Weakest first.
-     *
-     * @param subjectId null for all subjects
-     */
     public List<TopicPerformance> getWeakTopics(Long subjectId, double masteryThreshold, int minQuestions, int limit) {
         StringBuilder sql = new StringBuilder(BASE_SELECT)
                 .append("WHERE t.").append(TopicPerformanceTable.COL_MASTERY_SCORE).append(" < ? ")
@@ -145,10 +125,6 @@ public class TopicPerformanceDao {
         return queryTopics(sql.toString(), args.toArray(new String[0]));
     }
 
-    /**
-     * Average mastery across topics (0–100), weighted by questions answered so topics with
-     * more evidence count more. Pass null for all subjects. Returns 0 if no topics yet.
-     */
     public double getAverageMastery(Long subjectId) {
         String sql = "SELECT SUM(" + TopicPerformanceTable.COL_CORRECT_COUNT + ") * 100.0 / SUM("
                 + TopicPerformanceTable.COL_TOTAL_COUNT + ") FROM " + TopicPerformanceTable.TABLE_NAME;
