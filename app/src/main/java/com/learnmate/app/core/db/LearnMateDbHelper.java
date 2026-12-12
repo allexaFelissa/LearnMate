@@ -119,18 +119,7 @@ public class LearnMateDbHelper extends SQLiteOpenHelper {
                 + ");");
 
         // 7. Topic Performance (Person 2)
-        db.execSQL("CREATE TABLE " + TopicPerformanceTable.TABLE_NAME + " ("
-                + TopicPerformanceTable._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + TopicPerformanceTable.COL_SUBJECT_ID + " INTEGER NOT NULL, "
-                + TopicPerformanceTable.COL_TOPIC_NAME + " TEXT NOT NULL, "
-                + TopicPerformanceTable.COL_CORRECT_COUNT + " INTEGER NOT NULL DEFAULT 0, "
-                + TopicPerformanceTable.COL_TOTAL_COUNT + " INTEGER NOT NULL DEFAULT 0, "
-                + TopicPerformanceTable.COL_MASTERY_SCORE + " REAL NOT NULL DEFAULT 0.0, "
-                + TopicPerformanceTable.COL_UPDATED_AT + " INTEGER NOT NULL, "
-                + "UNIQUE(" + TopicPerformanceTable.COL_SUBJECT_ID + ", " + TopicPerformanceTable.COL_TOPIC_NAME + "), "
-                + "FOREIGN KEY(" + TopicPerformanceTable.COL_SUBJECT_ID + ") REFERENCES "
-                + SubjectsTable.TABLE_NAME + "(" + SubjectsTable._ID + ") ON DELETE CASCADE"
-                + ");");
+        createTopicPerformanceTable(db);
 
         // 8. Readiness Snapshots (Person 2)
         db.execSQL("CREATE TABLE " + ReadinessSnapshotsTable.TABLE_NAME + " ("
@@ -155,6 +144,27 @@ public class LearnMateDbHelper extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Handle future schema migrations cleanly here
+        if (oldVersion < 2) {
+            db.execSQL("DROP TABLE IF EXISTS " + TopicPerformanceTable.TABLE_NAME);
+            createTopicPerformanceTable(db);
+        }
+    }
+
+    private void createTopicPerformanceTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + TopicPerformanceTable.TABLE_NAME + " ("
+                + TopicPerformanceTable._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + TopicPerformanceTable.COL_MATERIAL_ID + " INTEGER NOT NULL, "
+                + TopicPerformanceTable.COL_TOPIC_NAME + " TEXT NOT NULL COLLATE NOCASE, "
+                + TopicPerformanceTable.COL_CORRECT_COUNT + " INTEGER NOT NULL DEFAULT 0, "
+                + TopicPerformanceTable.COL_TOTAL_COUNT + " INTEGER NOT NULL DEFAULT 0, "
+                + TopicPerformanceTable.COL_MASTERY_SCORE + " REAL NOT NULL DEFAULT 0.0, "
+                + TopicPerformanceTable.COL_UPDATED_AT + " INTEGER NOT NULL, "
+                + "UNIQUE(" + TopicPerformanceTable.COL_MATERIAL_ID + ", " + TopicPerformanceTable.COL_TOPIC_NAME + "), "
+                + "FOREIGN KEY(" + TopicPerformanceTable.COL_MATERIAL_ID + ") REFERENCES "
+                + MaterialsTable.TABLE_NAME + "(" + MaterialsTable._ID + ") ON DELETE CASCADE"
+                + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_topic_performance_material ON "
+                + TopicPerformanceTable.TABLE_NAME + "(" + TopicPerformanceTable.COL_MATERIAL_ID + ");");
     }
 
     private void seedDefaultSubjects(SQLiteDatabase db) {

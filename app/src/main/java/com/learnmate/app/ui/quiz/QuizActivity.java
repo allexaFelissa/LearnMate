@@ -367,11 +367,10 @@ public class QuizActivity extends AppCompatActivity {
 
         QuizAttempt attempt = new QuizAttempt(materialId, computeScore(), questions.size());
         List<TopicPerformance> topicResults = buildTopicResults();
-        long subjectId = currentMaterial.getSubjectId();
 
         AppExecutors.getInstance().diskIO().execute(() -> {
             quizAttemptDao.insertAttempt(attempt);
-            topicPerformanceDao.recordResults(subjectId, topicResults);
+            topicPerformanceDao.recordResults(materialId, topicResults);
         });
     }
 
