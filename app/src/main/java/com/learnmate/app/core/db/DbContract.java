@@ -9,7 +9,7 @@ public final class DbContract {
     private DbContract() {}
 
     public static final String DATABASE_NAME = "learnmate.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
     // ==================== PERSON 1 TABLES ====================
 
@@ -72,7 +72,7 @@ public final class DbContract {
 
     public static final class TopicPerformanceTable implements BaseColumns {
         public static final String TABLE_NAME = "topic_performance";
-        public static final String COL_SUBJECT_ID = "subject_id";
+        public static final String COL_MATERIAL_ID = "material_id";
         public static final String COL_TOPIC_NAME = "topic_name";
         public static final String COL_CORRECT_COUNT = "correct_count";
         public static final String COL_TOTAL_COUNT = "total_count";

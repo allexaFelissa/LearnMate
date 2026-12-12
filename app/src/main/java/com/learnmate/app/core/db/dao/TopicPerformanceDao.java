@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import com.learnmate.app.core.db.DbContract.MaterialsTable;
 import com.learnmate.app.core.db.DbContract.SubjectsTable;
 import com.learnmate.app.core.db.DbContract.TopicPerformanceTable;
 import com.learnmate.app.core.db.LearnMateDbHelper;
@@ -18,30 +19,45 @@ public class TopicPerformanceDao {
     public static final double WEAK_MASTERY_THRESHOLD = 60.0;
     public static final int WEAK_MIN_QUESTIONS = 2;
 
-    private final LearnMateDbHelper dbHelper;
+    private static final String COL_SUBJECT_ID = "subject_id";
+    private static final String COL_SUBJECT_NAME = "subject_name";
+
+    private static final String SUM_CORRECT = "SUM(t." + TopicPerformanceTable.COL_CORRECT_COUNT + ")";
+    private static final String SUM_TOTAL = "SUM(t." + TopicPerformanceTable.COL_TOTAL_COUNT + ")";
+    private static final String MASTERY = SUM_CORRECT + " * 100.0 / " + SUM_TOTAL;
+
+    private static final String FROM_JOINED =
+            "FROM " + TopicPerformanceTable.TABLE_NAME + " t "
+                    + "JOIN " + MaterialsTable.TABLE_NAME + " m "
+                    + "ON t." + TopicPerformanceTable.COL_MATERIAL_ID + " = m." + MaterialsTable._ID + " "
+                    + "LEFT JOIN " + SubjectsTable.TABLE_NAME + " s "
+                    + "ON m." + MaterialsTable.COL_SUBJECT_ID + " = s." + SubjectsTable._ID + " ";
+
+    private static final String GROUP_BY_SUBJECT_TOPIC =
+            "GROUP BY m." + MaterialsTable.COL_SUBJECT_ID + ", t." + TopicPerformanceTable.COL_TOPIC_NAME + " ";
 
     private static final String BASE_SELECT =
-            "SELECT t." + TopicPerformanceTable._ID + ", "
-                    + "t." + TopicPerformanceTable.COL_SUBJECT_ID + ", "
-                    + "s." + SubjectsTable.COL_NAME + " AS subject_name, "
-                    + "t." + TopicPerformanceTable.COL_TOPIC_NAME + ", "
-                    + "t." + TopicPerformanceTable.COL_CORRECT_COUNT + ", "
-                    + "t." + TopicPerformanceTable.COL_TOTAL_COUNT + ", "
-                    + "t." + TopicPerformanceTable.COL_MASTERY_SCORE + ", "
-                    + "t." + TopicPerformanceTable.COL_UPDATED_AT + " "
-                    + "FROM " + TopicPerformanceTable.TABLE_NAME + " t "
-                    + "LEFT JOIN " + SubjectsTable.TABLE_NAME + " s "
-                    + "ON t." + TopicPerformanceTable.COL_SUBJECT_ID + " = s." + SubjectsTable._ID + " ";
+            "SELECT MIN(t." + TopicPerformanceTable._ID + ") AS " + TopicPerformanceTable._ID + ", "
+                    + "m." + MaterialsTable.COL_SUBJECT_ID + " AS " + COL_SUBJECT_ID + ", "
+                    + "s." + SubjectsTable.COL_NAME + " AS " + COL_SUBJECT_NAME + ", "
+                    + "MIN(t." + TopicPerformanceTable.COL_TOPIC_NAME + ") AS " + TopicPerformanceTable.COL_TOPIC_NAME + ", "
+                    + SUM_CORRECT + " AS " + TopicPerformanceTable.COL_CORRECT_COUNT + ", "
+                    + SUM_TOTAL + " AS " + TopicPerformanceTable.COL_TOTAL_COUNT + ", "
+                    + MASTERY + " AS " + TopicPerformanceTable.COL_MASTERY_SCORE + ", "
+                    + "MAX(t." + TopicPerformanceTable.COL_UPDATED_AT + ") AS " + TopicPerformanceTable.COL_UPDATED_AT + " "
+                    + FROM_JOINED;
+
+    private final LearnMateDbHelper dbHelper;
 
     public TopicPerformanceDao(Context context) {
         this.dbHelper = LearnMateDbHelper.getInstance(context);
     }
 
-    public void recordResult(long subjectId, String topicName, int correct, int total) {
-        recordResults(subjectId, Collections.singletonList(new TopicPerformance(topicName, correct, total)));
+    public void recordResult(long materialId, String topicName, int correct, int total) {
+        recordResults(materialId, Collections.singletonList(new TopicPerformance(topicName, correct, total)));
     }
 
-    public void recordResults(long subjectId, List<TopicPerformance> quizResults) {
+    public void recordResults(long materialId, List<TopicPerformance> quizResults) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         long now = System.currentTimeMillis();
         db.beginTransaction();
@@ -56,8 +72,8 @@ public class TopicPerformanceDao {
                 try (Cursor c = db.query(
                         TopicPerformanceTable.TABLE_NAME,
                         new String[]{TopicPerformanceTable._ID, TopicPerformanceTable.COL_CORRECT_COUNT, TopicPerformanceTable.COL_TOTAL_COUNT},
-                        TopicPerformanceTable.COL_SUBJECT_ID + " = ? AND " + TopicPerformanceTable.COL_TOPIC_NAME + " = ? COLLATE NOCASE",
-                        new String[]{String.valueOf(subjectId), topic},
+                        TopicPerformanceTable.COL_MATERIAL_ID + " = ? AND " + TopicPerformanceTable.COL_TOPIC_NAME + " = ?",
+                        new String[]{String.valueOf(materialId), topic},
                         null, null, null, "1")) {
                     if (c.moveToFirst()) {
                         existingId = c.getLong(0);
@@ -80,7 +96,7 @@ public class TopicPerformanceDao {
                     db.update(TopicPerformanceTable.TABLE_NAME, cv,
                             TopicPerformanceTable._ID + " = ?", new String[]{String.valueOf(existingId)});
                 } else {
-                    cv.put(TopicPerformanceTable.COL_SUBJECT_ID, subjectId);
+                    cv.put(TopicPerformanceTable.COL_MATERIAL_ID, materialId);
                     cv.put(TopicPerformanceTable.COL_TOPIC_NAME, topic);
                     db.insert(TopicPerformanceTable.TABLE_NAME, null, cv);
                 }
@@ -92,13 +108,15 @@ public class TopicPerformanceDao {
     }
 
     public List<TopicPerformance> getAllTopics() {
-        return queryTopics(BASE_SELECT + "ORDER BY t." + TopicPerformanceTable.COL_MASTERY_SCORE + " ASC", null);
+        return queryTopics(BASE_SELECT + GROUP_BY_SUBJECT_TOPIC
+                + "ORDER BY " + TopicPerformanceTable.COL_MASTERY_SCORE + " ASC", null);
     }
 
     public List<TopicPerformance> getTopicsBySubject(long subjectId) {
         return queryTopics(
-                BASE_SELECT + "WHERE t." + TopicPerformanceTable.COL_SUBJECT_ID + " = ? "
-                        + "ORDER BY t." + TopicPerformanceTable.COL_MASTERY_SCORE + " ASC",
+                BASE_SELECT + "WHERE m." + MaterialsTable.COL_SUBJECT_ID + " = ? "
+                        + GROUP_BY_SUBJECT_TOPIC
+                        + "ORDER BY " + TopicPerformanceTable.COL_MASTERY_SCORE + " ASC",
                 new String[]{String.valueOf(subjectId)}
         );
     }
@@ -108,29 +126,29 @@ public class TopicPerformanceDao {
     }
 
     public List<TopicPerformance> getWeakTopics(Long subjectId, double masteryThreshold, int minQuestions, int limit) {
-        StringBuilder sql = new StringBuilder(BASE_SELECT)
-                .append("WHERE t.").append(TopicPerformanceTable.COL_MASTERY_SCORE).append(" < ? ")
-                .append("AND t.").append(TopicPerformanceTable.COL_TOTAL_COUNT).append(" >= ? ");
+        StringBuilder sql = new StringBuilder(BASE_SELECT);
         List<String> args = new ArrayList<>();
-        args.add(String.valueOf(masteryThreshold));
-        args.add(String.valueOf(minQuestions));
         if (subjectId != null) {
-            sql.append("AND t.").append(TopicPerformanceTable.COL_SUBJECT_ID).append(" = ? ");
+            sql.append("WHERE m.").append(MaterialsTable.COL_SUBJECT_ID).append(" = ? ");
             args.add(String.valueOf(subjectId));
         }
-        sql.append("ORDER BY t.").append(TopicPerformanceTable.COL_MASTERY_SCORE).append(" ASC, ")
-                .append("t.").append(TopicPerformanceTable.COL_TOTAL_COUNT).append(" DESC ")
+        sql.append(GROUP_BY_SUBJECT_TOPIC)
+                .append("HAVING ").append(MASTERY).append(" < ? ")
+                .append("AND ").append(SUM_TOTAL).append(" >= ? ")
+                .append("ORDER BY ").append(TopicPerformanceTable.COL_MASTERY_SCORE).append(" ASC, ")
+                .append(TopicPerformanceTable.COL_TOTAL_COUNT).append(" DESC ")
                 .append("LIMIT ?");
+        args.add(String.valueOf(masteryThreshold));
+        args.add(String.valueOf(minQuestions));
         args.add(String.valueOf(limit));
         return queryTopics(sql.toString(), args.toArray(new String[0]));
     }
 
     public double getAverageMastery(Long subjectId) {
-        String sql = "SELECT SUM(" + TopicPerformanceTable.COL_CORRECT_COUNT + ") * 100.0 / SUM("
-                + TopicPerformanceTable.COL_TOTAL_COUNT + ") FROM " + TopicPerformanceTable.TABLE_NAME;
+        String sql = "SELECT " + MASTERY + " " + FROM_JOINED;
         String[] args = null;
         if (subjectId != null) {
-            sql += " WHERE " + TopicPerformanceTable.COL_SUBJECT_ID + " = ?";
+            sql += "WHERE m." + MaterialsTable.COL_SUBJECT_ID + " = ?";
             args = new String[]{String.valueOf(subjectId)};
         }
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -141,7 +159,8 @@ public class TopicPerformanceDao {
 
     public int getTopicCount() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-        try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM " + TopicPerformanceTable.TABLE_NAME, null)) {
+        String sql = "SELECT COUNT(*) FROM (SELECT 1 " + FROM_JOINED + GROUP_BY_SUBJECT_TOPIC + ")";
+        try (Cursor c = db.rawQuery(sql, null)) {
             return c.moveToFirst() ? c.getInt(0) : 0;
         }
     }
@@ -149,7 +168,10 @@ public class TopicPerformanceDao {
     public int deleteAllForSubject(long subjectId) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         return db.delete(TopicPerformanceTable.TABLE_NAME,
-                TopicPerformanceTable.COL_SUBJECT_ID + " = ?", new String[]{String.valueOf(subjectId)});
+                TopicPerformanceTable.COL_MATERIAL_ID + " IN (SELECT " + MaterialsTable._ID
+                        + " FROM " + MaterialsTable.TABLE_NAME
+                        + " WHERE " + MaterialsTable.COL_SUBJECT_ID + " = ?)",
+                new String[]{String.valueOf(subjectId)});
     }
 
     private String normalizeTopic(String topic) {
@@ -164,8 +186,8 @@ public class TopicPerformanceDao {
             while (c.moveToNext()) {
                 TopicPerformance t = new TopicPerformance();
                 t.setId(c.getLong(c.getColumnIndexOrThrow(TopicPerformanceTable._ID)));
-                t.setSubjectId(c.getLong(c.getColumnIndexOrThrow(TopicPerformanceTable.COL_SUBJECT_ID)));
-                t.setSubjectName(c.getString(c.getColumnIndexOrThrow("subject_name")));
+                t.setSubjectId(c.getLong(c.getColumnIndexOrThrow(COL_SUBJECT_ID)));
+                t.setSubjectName(c.getString(c.getColumnIndexOrThrow(COL_SUBJECT_NAME)));
                 t.setTopicName(c.getString(c.getColumnIndexOrThrow(TopicPerformanceTable.COL_TOPIC_NAME)));
                 t.setCorrectCount(c.getInt(c.getColumnIndexOrThrow(TopicPerformanceTable.COL_CORRECT_COUNT)));
                 t.setTotalCount(c.getInt(c.getColumnIndexOrThrow(TopicPerformanceTable.COL_TOTAL_COUNT)));
